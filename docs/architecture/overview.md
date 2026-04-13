@@ -94,5 +94,7 @@ sequenceDiagram
 
 - [Real-time sync model](./realtime-sync.md)
 - [Change-log model](./change-log.md)
+- [Data model](./data-model.md)
+- [Event taxonomy](./event-taxonomy.md)
 - [Private connectivity](./private-connectivity.md)
 - [Service map](../platform/service-map.md)

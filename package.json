@@ -7,7 +7,9 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "migrate": "bun src/migrate.ts",
-    "check": "bunx tsc --noEmit"
+    "check": "bunx tsc --noEmit",
+    "test": "bun test",
+    "test:schema": "bun test tests/phase1-schema.test.ts"
   },
   "dependencies": {
     "hono": "^4.8.3",
@@ -19,4 +21,3 @@
     "typescript": "^5.9.3"
   }
 }
-

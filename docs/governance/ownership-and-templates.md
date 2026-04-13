@@ -13,6 +13,7 @@
 | security pages | security owner plus platform reviewer |
 | operations pages | platform or SRE owner |
 | developer pages | application platform owner |
+| phase tracker | `xerium-program-manager` or human team lead only |
 | governance pages | docs owner |
 
 ## Review Cadence
@@ -28,6 +29,7 @@
 2. Docs owner downgrades claim to `Planned` or `Target-state` if evidence missing.
 3. Page gets fresh review date only after fix or explicit exception note.
 4. Product pages must link supporting architecture or operations proof before claiming feature completeness.
+5. Master task creation and phase status changes happen in `docs/governance/phase-tracker.md` under program-manager ownership.
 
 ## Release Notes Template
 

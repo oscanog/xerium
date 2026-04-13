@@ -1,0 +1,415 @@
+| Audience | Status | Last Reviewed | Source of Truth |
+| --- | --- | --- | --- |
+| Mixed | Current | 2026-04-14 | `xerium-program-manager` |
+
+# Master Phase Tracker
+
+This is centralized XERIUM phase tracker.
+
+## Ownership Rules
+
+- Tracker owner: `xerium-program-manager`
+- Task creation authority: team lead / project manager
+- Other specialist roles may propose work, but they do not directly change phase status without program-manager approval
+- Every task must list prerequisites, required skills, deliverable, and acceptance check
+
+## Tracker Rules
+
+- Every phase must include explicit subtasks, not only top-level deliverables.
+- Every implementation phase must include test subtasks before phase close.
+- Any feature touching project management, auth, tenancy, or admin GUI must include end-to-end coverage work.
+- A deliverable checkbox cannot be marked complete without evidence or linked implementation artifact.
+
+## Current Milestone Summary
+
+| Phase | Status | Lead Skill | Notes |
+| --- | --- | --- | --- |
+| Phase 0. Foundation and governance | Complete | `xerium-program-manager` | baseline, tracker, and team system established |
+| Phase 1. Core data and execution model | In progress | `xerium-senior-postgres-dba` | canonical model and contracts under active build |
+| Phase 2. Runtime function engine | Not started | `xerium-realtime-backend-engineer` | depends on Phase 1 contracts |
+| Phase 3. Sync and subscription correctness | Not started | `xerium-realtime-backend-engineer` | depends on Phases 1-2 |
+| Phase 4. Identity, tenancy, and project access | Not started | `xerium-auth-identity-engineer` | depends on Phases 1-3 |
+| Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
+| Phase 6. SDK, CLI, and developer UX | Not started | `xerium-sdk-dx-engineer` | depends on Phases 2-5 |
+| Phase 7. Cloud operations and security hardening | Not started | `xerium-senior-devops` | depends on Phases 1-6 baseline stability |
+| Phase 8. Release readiness and milestone close | Not started | `xerium-qa-release-engineer` | depends on all earlier phases |
+
+## Phase 0. Foundation And Governance
+
+Status: `Complete`
+
+Prerequisites:
+
+- none
+
+Required skills:
+
+- `xerium-program-manager`
+- `xerium-platform-architect`
+- `xerium-senior-devops`
+
+Deliverables:
+
+- [x] Git repository initialized and baseline commit created
+- [x] Documentation foundation created
+- [x] Day-1 Bun, Hono, PostgreSQL, and WebSocket scaffold created
+- [x] Local database, migration path, and smoke checks working
+- [x] Agent team roster created at `.agents/skills/TEAM-ROSTER.md`
+- [x] Master phase tracker created
+- [x] Program manager approves Phase 1 scope and exit criteria
+
+Acceptance checks:
+
+- repo has clean baseline checkpoint
+- tracker owner and specialist roles are defined
+- next phase has explicit lead, prerequisites, and deliverables
+
+Subtasks:
+
+- [x] Initialize Git and create baseline commit
+- [x] Create documentation foundation
+- [x] Create day-1 backend scaffold
+- [x] Stand up local PostgreSQL and migration flow
+- [x] Create agent team roster and named role skills
+- [x] Create centralized PM-owned phase tracker
+- [x] Approve Phase 1 scope, subtasks, and exit criteria
+
+## Phase 1. Core Data And Execution Model
+
+Status: `In progress`
+
+Prerequisites:
+
+- Phase 0 acceptance complete
+
+Required skills:
+
+- `xerium-senior-postgres-dba`
+- `xerium-platform-architect`
+- `xerium-realtime-backend-engineer`
+
+Deliverables:
+
+- [x] canonical schema for users, identities, teams as tenant boundaries, projects, environments, deployments, and auth artifacts
+- [x] migration strategy for additive and breaking schema changes
+- [ ] transactional contract for queries, mutations, and change-log events
+- [x] canonical event taxonomy for runtime and admin actions
+- [x] database constraints, indexes, and tenancy boundaries documented
+
+Acceptance checks:
+
+- schema supports project and tenant lifecycle without ambiguous ownership
+- migration path exists for all new tables and critical constraints
+- runtime and GUI work from one shared domain model
+
+Subtasks:
+
+- [x] Finalize canonical entity list and ownership model
+- [x] Model users, identities, teams as tenant boundaries, projects, environments, deployments, sessions, API keys, service accounts, project auth providers, and audit records
+- [x] Define canonical keys, foreign keys, unique constraints, and deletion rules
+- [x] Define tenant and project ownership boundaries in database model
+- [x] Draft migration ordering and rollback strategy
+- [x] Define runtime event taxonomy for app, admin, and auth events
+- [ ] Add schema validation review by `xerium-platform-architect`
+- [x] Add integration test plan for core schema invariants
+
+Implementation order:
+
+1. Program manager locks entity scope and owner skills.
+2. DBA designs canonical schema and constraints.
+3. Platform architect validates tenancy, project, and lifecycle boundaries.
+4. Backend engineer aligns change-log and runtime execution contracts.
+5. Program manager records acceptance evidence and decides Phase 2 handoff.
+
+Program manager action list:
+
+- [x] Mark Phase 1 active
+- [x] Confirm Phase 1 file ownership and implementation order
+- [x] Review schema proposal with DBA and architect
+- [x] Review migration and event-taxonomy docs
+- [x] Record accepted scope changes and deferred items
+- [ ] Close Phase 1 only after tests and evidence are linked
+
+Accepted scope decisions:
+
+- team is Phase 1 tenant boundary
+- project is product boundary inside team
+- environment is runtime boundary inside project
+- `project_auth_providers` stores auth-configuration metadata only, not provider secrets
+- existing `tasks` table stays as bootstrap demo surface while Phase 1 model grows around it
+
+Deferred items:
+
+- full transactional runtime contract beyond current day-1 mutation path
+- invitation lifecycle tables and approval workflows
+- row-level security policy implementation
+- provider-secret storage and rotation workflow
+- separate tenant table if future control-plane requirements outgrow team-as-tenant model
+
+## Phase 2. Runtime Function Engine
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phase 1 complete
+
+Required skills:
+
+- `xerium-realtime-backend-engineer`
+- `xerium-platform-architect`
+- `xerium-senior-postgres-dba`
+
+Deliverables:
+
+- [ ] function registration model for queries, mutations, and internal actions
+- [ ] validation and error contract for function inputs and outputs
+- [ ] deterministic query execution rules
+- [ ] mutation transaction wrapper with change-log integration
+- [ ] background job and scheduled-work contract
+
+Acceptance checks:
+
+- runtime behavior is deterministic and documented
+- write path preserves atomicity and traceability
+- internal actions do not bypass audit and auth boundaries
+
+Subtasks:
+
+- [ ] Define function registration contract for queries, mutations, actions, and internal jobs
+- [ ] Define input and output validation contract
+- [ ] Implement deterministic query execution rules
+- [ ] Implement mutation transaction wrapper with audit/change-log hooks
+- [ ] Define internal action execution and permission model
+- [ ] Define background-job and scheduled-work boundaries
+- [ ] Add integration tests for query, mutation, and action execution
+
+## Phase 3. Sync And Subscription Correctness
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phase 2 complete
+
+Required skills:
+
+- `xerium-realtime-backend-engineer`
+- `xerium-senior-postgres-dba`
+- `xerium-qa-release-engineer`
+
+Deliverables:
+
+- [ ] subscription registry and invalidation model
+- [ ] ordered watermark and replay semantics
+- [ ] reconnect and resubscribe rules
+- [ ] optimistic update and reconcile contract
+- [ ] sync load-test plan and correctness checks
+
+Acceptance checks:
+
+- clients receive ordered updates for subscribed data
+- reconnect path can recover from dropped connections
+- sync correctness is measurable under load
+
+Subtasks:
+
+- [ ] Define subscription registry and channel invalidation rules
+- [ ] Define ordered watermark, replay, and resume semantics
+- [ ] Define reconnect and resubscribe protocol
+- [ ] Define optimistic update and reconcile contract
+- [ ] Add sync correctness integration tests
+- [ ] Add load-test harness for high-update subscription paths
+- [ ] Add end-to-end realtime test covering create -> change-log -> websocket delivery
+
+## Phase 4. Identity, Tenancy, And Project Access
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phases 1-3 complete
+
+Required skills:
+
+- `xerium-auth-identity-engineer`
+- `xerium-security-compliance-engineer`
+- `xerium-platform-architect`
+
+Deliverables:
+
+- [ ] user, team, tenant, project, and environment hierarchy
+- [ ] session, token, API key, and service-account model
+- [ ] role and permission matrix for project-scoped access
+- [ ] auth-provider integration contract
+- [ ] audit trail for auth and admin changes
+
+Acceptance checks:
+
+- project access model is consistent across API, database, and GUI
+- admin and member actions are traceable
+- dangerous auth actions require explicit policy and review
+
+Subtasks:
+
+- [ ] Define user, team as tenant boundary, project, and environment hierarchy
+- [ ] Define membership, roles, and scoped permissions
+- [ ] Define sessions, tokens, API keys, service accounts, and provider links
+- [ ] Define project-level admin and member flows
+- [ ] Define auth and admin audit event schema
+- [ ] Add integration tests for auth boundary enforcement
+- [ ] Add end-to-end tests for sign-in, project access, role changes, and session invalidation
+
+## Phase 5. Control Plane GUI And Admin Console
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phase 4 complete
+
+Required skills:
+
+- `xerium-control-plane-frontend-engineer`
+- `xerium-auth-identity-engineer`
+- `xerium-realtime-backend-engineer`
+
+Deliverables:
+
+- [ ] control-plane navigation shell
+- [ ] project create, rename, archive, and delete flows
+- [ ] tenant and membership management screens
+- [ ] auth configuration and provider management screens
+- [ ] runtime status, keys, and admin activity views
+- [ ] access gating for admin and project-level roles
+
+Acceptance checks:
+
+- admin GUI exposes project and auth logic safely
+- sensitive actions are role-gated and auditable
+- core project-management flows work end to end
+
+Subtasks:
+
+- [ ] Define control-plane navigation and route model
+- [ ] Build project create, rename, archive, and delete flows
+- [ ] Build tenant, membership, and invite management flows
+- [ ] Build auth/provider configuration flows
+- [ ] Build runtime status, keys, and admin activity views
+- [ ] Add role-based gating and dangerous-action confirmation UX
+- [ ] Add end-to-end tests for core admin journeys across project and auth surfaces
+
+## Phase 6. SDK, CLI, And Developer UX
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phases 2-5 complete
+
+Required skills:
+
+- `xerium-sdk-dx-engineer`
+- `xerium-realtime-backend-engineer`
+- `xerium-qa-release-engineer`
+
+Deliverables:
+
+- [ ] client SDK package structure
+- [ ] generated shared types and contract publishing flow
+- [ ] local dev CLI and project bootstrap commands
+- [ ] developer examples for queries, mutations, subscriptions, and auth flows
+- [ ] troubleshooting and upgrade guidance
+
+Acceptance checks:
+
+- developers can bootstrap a project with low ceremony
+- generated types stay aligned with server contracts
+- examples cover admin and app-developer paths
+
+Subtasks:
+
+- [ ] Define client SDK package boundaries and versioning model
+- [ ] Define generated type publication flow from server contracts
+- [ ] Build CLI bootstrap, local-dev, and project-link commands
+- [ ] Create examples for queries, mutations, subscriptions, and auth flows
+- [ ] Document upgrade, troubleshooting, and error-handling paths
+- [ ] Add integration tests for generated type parity
+- [ ] Add end-to-end developer bootstrap test from empty app to working project connection
+
+## Phase 7. Cloud Operations And Security Hardening
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phases 1-6 stable
+
+Required skills:
+
+- `xerium-senior-devops`
+- `xerium-security-compliance-engineer`
+- `xerium-senior-postgres-dba`
+
+Deliverables:
+
+- [ ] cloud deployment modules and environment promotion path
+- [ ] secret, key, and IAM model
+- [ ] monitoring, logging, alerts, and cost dashboards
+- [ ] backup, restore, and incident runbooks
+- [ ] hardening checklist and security review signoff
+
+Acceptance checks:
+
+- cloud runtime can deploy and roll back safely
+- observability covers runtime, database, auth, and admin surfaces
+- security posture is documented and testable
+
+Subtasks:
+
+- [ ] Build cloud deployment modules and environment promotion flow
+- [ ] Define secret, key, IAM, and workload identity model
+- [ ] Configure monitoring, logging, traces, alerts, and cost dashboards
+- [ ] Build backup, restore, and incident runbooks
+- [ ] Validate security hardening checklist and signoff path
+- [ ] Add integration checks for deploy, migrate, rollback, and restore workflows
+- [ ] Add end-to-end environment smoke test for deployed project, auth, and admin surfaces
+
+## Phase 8. Release Readiness And Milestone Close
+
+Status: `Not started`
+
+Prerequisites:
+
+- Phases 1-7 complete
+
+Required skills:
+
+- `xerium-qa-release-engineer`
+- `xerium-program-manager`
+- all phase leads
+
+Deliverables:
+
+- [ ] compatibility gap list closed or explicitly deferred
+- [ ] end-to-end regression suite and smoke suite
+- [ ] end-to-end coverage for project lifecycle, auth lifecycle, realtime sync, and admin console
+- [ ] milestone release checklist
+- [ ] production cutover and rollback plan
+- [ ] final PM signoff on scope, risk, and readiness
+
+Acceptance checks:
+
+- milestone has named owner and explicit exit evidence
+- deferred items are documented, not forgotten
+- release risk is understood before launch
+
+Subtasks:
+
+- [ ] Build cross-phase traceability list from deliverables to tests
+- [ ] Finalize end-to-end regression matrix
+- [ ] Run release smoke suite on candidate build
+- [ ] Run end-to-end suite for project management, auth, realtime, and admin paths
+- [ ] Capture defects, waivers, and deferred gaps
+- [ ] Confirm rollback rehearsal and release checklist completion
+- [ ] Program manager records final signoff evidence

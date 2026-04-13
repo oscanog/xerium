@@ -16,8 +16,10 @@ XERIUM is documented here as a **Google Cloud-native, single-tenant, government-
 
 - Evaluating fit: [Product overview](./product/overview.md), [FAQ](./product/faq.md), [Cost model](./product/cost-model.md)
 - Building stack: [Getting started on GCP](./getting-started-gcp.md), [Architecture overview](./architecture/overview.md), [Developer guide](./developer/guide.md)
+- Core model: [Data model](./architecture/data-model.md), [Event taxonomy](./architecture/event-taxonomy.md), [Migration strategy](./developer/migrations.md)
 - Operating stack: [Security overview](./security/overview.md), [Operations overview](./operations/overview.md), [Risk register](./operations/risk-register.md)
 - Adopting from existing platforms: [Migration guide](./migration/from-managed-backends.md)
+- Managing delivery: [Master phase tracker](./governance/phase-tracker.md)
 - Maintaining docs quality: [Style guide](./governance/style-guide.md), [Claims matrix](./governance/claims-matrix.md), [Ownership and templates](./governance/ownership-and-templates.md)
 
 ## Information Architecture
@@ -61,4 +63,3 @@ Use these terms consistently across all docs:
 - Product pages may link to target-state capabilities, but must label them clearly.
 - Architecture, operations, and developer pages must exist before product docs call a capability feature-complete.
 - Comparison content stays mostly inside [Migration guide](./migration/from-managed-backends.md) and [Cost model](./product/cost-model.md).
-
