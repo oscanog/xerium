@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Operator, platform engineer | Blueprint | 2026-04-13 | This document |
+| Operator, platform engineer | Blueprint | 2026-04-14 | This document |
 
 # Operations Overview
 
@@ -40,6 +40,8 @@ XERIUM is designed so a small team can operate a real-time stack without a full 
 | Edge | 4xx and 5xx shifts, WAF events, TLS failures |
 | Cost | unexpected egress, log growth, overprovisioned database tiers |
 
+Current local sync verification harness and measurement rules live in [Sync load plan](./sync-load-plan.md).
+
 ## Incident Basics
 
 1. Triage blast radius by tenant, region, and affected path.
@@ -56,4 +58,3 @@ XERIUM is designed so a small team can operate a real-time stack without a full 
 - dashboards exist for app, pooler, database, and sync engine
 - security controls from [Security overview](../security/overview.md) applied
 - open risks reviewed in [Risk register](./risk-register.md)
-

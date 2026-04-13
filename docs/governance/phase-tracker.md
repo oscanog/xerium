@@ -27,7 +27,7 @@ This is centralized XERIUM phase tracker.
 | Phase 0. Foundation and governance | Complete | `xerium-program-manager` | baseline, tracker, and team system established |
 | Phase 1. Core data and execution model | Complete | `xerium-senior-postgres-dba` | canonical model, contracts, docs, and schema tests accepted |
 | Phase 2. Runtime function engine | Complete | `xerium-realtime-backend-engineer` | runtime catalog, validation, action gate, and job contract shipped |
-| Phase 3. Sync and subscription correctness | Not started | `xerium-realtime-backend-engineer` | depends on Phases 1-2 |
+| Phase 3. Sync and subscription correctness | Complete | `xerium-realtime-backend-engineer` | replay/resume protocol, E2E coverage, and load harness shipped |
 | Phase 4. Identity, tenancy, and project access | Not started | `xerium-auth-identity-engineer` | depends on Phases 1-3 |
 | Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
 | Phase 6. SDK, CLI, and developer UX | Not started | `xerium-sdk-dx-engineer` | depends on Phases 2-5 |
@@ -266,7 +266,7 @@ PM closeout:
 
 ## Phase 3. Sync And Subscription Correctness
 
-Status: `Not started`
+Status: `Complete`
 
 Prerequisites:
 
@@ -280,11 +280,11 @@ Required skills:
 
 Deliverables:
 
-- [ ] subscription registry and invalidation model
-- [ ] ordered watermark and replay semantics
-- [ ] reconnect and resubscribe rules
-- [ ] optimistic update and reconcile contract
-- [ ] sync load-test plan and correctness checks
+- [x] subscription registry and invalidation model
+- [x] ordered watermark and replay semantics
+- [x] reconnect and resubscribe rules
+- [x] optimistic update and reconcile contract
+- [x] sync load-test plan and correctness checks
 
 Acceptance checks:
 
@@ -294,13 +294,66 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Define subscription registry and channel invalidation rules
-- [ ] Define ordered watermark, replay, and resume semantics
-- [ ] Define reconnect and resubscribe protocol
-- [ ] Define optimistic update and reconcile contract
-- [ ] Add sync correctness integration tests
-- [ ] Add load-test harness for high-update subscription paths
-- [ ] Add end-to-end realtime test covering create -> change-log -> websocket delivery
+- [x] Define subscription registry and channel invalidation rules
+- [x] Define ordered watermark, replay, and resume semantics
+- [x] Define reconnect and resubscribe protocol
+- [x] Define optimistic update and reconcile contract
+- [x] Add sync correctness integration tests
+- [x] Add load-test harness for high-update subscription paths
+- [x] Add end-to-end realtime test covering create -> change-log -> websocket delivery
+
+Implementation order:
+
+1. Program manager marks Phase 3 active after Phase 2 closeout.
+2. Realtime backend engineer implements channel registry, replay, resume, and live flush ordering.
+3. DBA validates change-log watermark usage and replay query safety.
+4. QA adds end-to-end and burst-order verification.
+5. Program manager records sync evidence and decides Phase 4 handoff.
+
+Program manager action list:
+
+- [x] Mark Phase 3 active
+- [x] Confirm Phase 3 keeps Phase 2 runtime contracts intact
+- [x] Review replay, resume, and live ordering rules
+- [x] Review end-to-end create -> change-log -> websocket proof
+- [x] Review load-harness output and sync docs
+- [x] Close Phase 3 only after test and load evidence are linked
+
+Accepted scope decisions:
+
+- subscription cursor uses global `change_id` watermark, not per-channel local counter
+- replay snapshots latest committed watermark, not only already-processed poll watermark
+- live changes arriving during replay queue and flush after replay in ascending order
+- `subscribed` acknowledgement is emitted only after replay and pending flush complete
+- optimistic update support is contract/documentation only in Phase 3; packaged client helpers stay deferred
+
+Deferred items:
+
+- persisted resume state across process restarts
+- authenticated or tenant-scoped channel registration
+- multi-channel query-derived subscription graph
+- duplicate-send metrics endpoint and fan-out dashboarding
+- offline cache and merge helpers in client SDK
+
+Evidence links:
+
+- sync hub: `src/realtime.ts`
+- server bootstrap: `src/server.ts`
+- websocket contracts: `src/contracts.ts`
+- end-to-end sync tests: `tests/phase3-sync.test.ts`
+- load harness: `scripts/phase3-sync-load.ts`
+- sync model doc: `docs/architecture/realtime-sync.md`
+- subscription protocol doc: `docs/architecture/subscription-protocol.md`
+- load plan doc: `docs/operations/sync-load-plan.md`
+- verification commands: `bun run check`, `bun run test:sync`, `bun run sync:load`, `bun run test`
+
+PM closeout:
+
+- ordered live delivery verified against burst write path
+- reconnect replay verified with missed-change recovery
+- end-to-end create -> change-log -> websocket path verified
+- local load harness executed successfully and recorded monotonic watermarks
+- Phase 4 may start using Phase 3 sync contract as required input
 
 ## Phase 4. Identity, Tenancy, And Project Access
 

@@ -296,3 +296,35 @@ export async function listChangesAfter(
     limit ${limit}
   `;
 }
+
+export async function listChangesBetween(
+  afterChangeId: number,
+  upToChangeId: number,
+  limit = 100,
+  db: DbExecutor = sql,
+) {
+  return db<Change[]>`
+    select
+      change_id as "changeId",
+      entity_type as "entityType",
+      entity_id as "entityId",
+      event_type as "eventType",
+      tenant_scope as "tenantScope",
+      payload,
+      created_at as "createdAt"
+    from change_log
+    where change_id > ${afterChangeId}
+      and change_id <= ${upToChangeId}
+    order by change_id asc
+    limit ${limit}
+  `;
+}
+
+export async function getLatestChangeId(db: DbExecutor = sql) {
+  const [row] = await db<{ changeId: number }[]>`
+    select coalesce(max(change_id), 0)::int as "changeId"
+    from change_log
+  `;
+
+  return row?.changeId ?? 0;
+}

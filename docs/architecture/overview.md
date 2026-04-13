@@ -93,6 +93,7 @@ sequenceDiagram
 ## Read Next
 
 - [Real-time sync model](./realtime-sync.md)
+- [Subscription protocol](./subscription-protocol.md)
 - [Change-log model](./change-log.md)
 - [Data model](./data-model.md)
 - [Event taxonomy](./event-taxonomy.md)

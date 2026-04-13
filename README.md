@@ -50,7 +50,7 @@ Minimal Bun-native day-1 vertical slice for XERIUM:
 Client to server:
 
 ```json
-{ "type": "subscribe", "channel": "tasks" }
+{ "type": "subscribe", "channel": "tasks", "after": 42 }
 ```
 
 ```json
@@ -58,21 +58,39 @@ Client to server:
 ```
 
 ```json
-{ "type": "ping" }
+{ "type": "ping", "lastSeenChangeId": 42 }
 ```
 
 Server to client:
 
 ```json
-{ "type": "subscribed", "channel": "tasks" }
+{
+  "type": "ready",
+  "protocolVersion": 1,
+  "channels": [],
+  "serverWatermark": 42,
+  "resumeSupported": true
+}
+```
+
+```json
+{
+  "type": "subscribed",
+  "channel": "tasks",
+  "after": 42,
+  "replayed": 0,
+  "serverWatermark": 42
+}
 ```
 
 ```json
 {
   "type": "task.changed",
   "channel": "tasks",
+  "delivery": "live",
+  "watermark": 43,
   "change": {
-    "changeId": 1,
+    "changeId": 43,
     "entityType": "task",
     "entityId": "task_123",
     "eventType": "task.created",

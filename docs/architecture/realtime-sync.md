@@ -1,10 +1,17 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Builder, architect | Blueprint | 2026-04-13 | This document |
+| Builder, architect | Current | 2026-04-14 | This document |
 
 # Real-Time Sync Model
 
 XERIUM treats real-time delivery as **derived state from committed database mutations**. Clients do not subscribe to speculative writes. They subscribe to streams produced after transaction commit and change-log capture.
+
+## Current Implementation Notes
+
+- `Current`: `tasks` channel supports replay, reconnect, and live fan-out over WebSocket
+- `Current`: replay and resume use global `change_id` watermark
+- `Current`: server flushes pending live events after replay so order stays monotonic
+- `Planned`: query-derived subscription channels, auth-bound subscriptions, and persisted resume state
 
 ## Design Goals
 
@@ -27,13 +34,13 @@ flowchart TD
 
 ## Subscription Lifecycle
 
-1. Client opens WebSocket and authenticates session.
-2. Client registers one or more query or entity subscriptions.
-3. Server maps subscription keys to in-memory fan-out groups.
-4. Mutation commits data row and change-log row in same transaction.
-5. Sync engine polls for committed changes above last processed watermark.
-6. Matching clients receive invalidation or payload update.
-7. Client reconciles optimistic state with canonical result.
+1. Client opens WebSocket and receives `ready` with current server watermark.
+2. Client sends `subscribe` with channel plus optional `after` watermark.
+3. Server replays committed matching changes up to replay snapshot watermark.
+4. Server queues newer live changes while replay drains.
+5. Server flushes pending live changes, then sends `subscribed`.
+6. Sync engine keeps polling committed changes above processed watermark.
+7. Client reconciles optimistic state with canonical result using latest watermark.
 
 ## Why Polling
 
@@ -73,3 +80,7 @@ This is **not yet a benchmark claim**. Any published number must include:
 - clients may show optimistic state briefly
 - reconciliation must prefer committed server result over local guess
 
+## Read Next
+
+- [Subscription protocol](./subscription-protocol.md)
+- [Sync load plan](../operations/sync-load-plan.md)
