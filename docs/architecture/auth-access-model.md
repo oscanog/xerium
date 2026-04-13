@@ -61,12 +61,12 @@ Project roles:
 
 | Capability | Team Owner/Admin | Project Owner | Project Maintainer | Project Developer | Project Viewer |
 | --- | --- | --- | --- | --- | --- |
-| Read project | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Manage project members | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Manage auth providers | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Issue API keys | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Issue service-account keys | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Revoke another member session | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Read project | Yes | Yes | Yes | Yes | Yes |
+| Manage project members | Yes | Yes | No | No | No |
+| Manage auth providers | Yes | Yes | No | No | No |
+| Issue API keys | Yes | Yes | Yes | No | No |
+| Issue service-account keys | Yes | Yes | Yes | No | No |
+| Revoke another member session | Yes | Yes | No | No | No |
 
 Team `member` or `viewer` gets no project access unless explicit project membership exists.
 
