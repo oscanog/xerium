@@ -48,6 +48,7 @@ Local goals:
 - destructive changes require backup and rollback note
 - change-log contract changes need compatibility review
 - client-facing event changes need migration note before release
+- query and mutation semantics must follow [Transaction contract](../architecture/transaction-contract.md)
 - canonical migration sequencing and rollback guidance live in [Migration strategy](./migrations.md)
 
 ## Day-1 Path To First Real-Time App

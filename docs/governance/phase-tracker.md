@@ -25,8 +25,8 @@ This is centralized XERIUM phase tracker.
 | Phase | Status | Lead Skill | Notes |
 | --- | --- | --- | --- |
 | Phase 0. Foundation and governance | Complete | `xerium-program-manager` | baseline, tracker, and team system established |
-| Phase 1. Core data and execution model | In progress | `xerium-senior-postgres-dba` | canonical model and contracts under active build |
-| Phase 2. Runtime function engine | Not started | `xerium-realtime-backend-engineer` | depends on Phase 1 contracts |
+| Phase 1. Core data and execution model | Complete | `xerium-senior-postgres-dba` | canonical model, contracts, docs, and schema tests accepted |
+| Phase 2. Runtime function engine | Not started | `xerium-realtime-backend-engineer` | ready for PM kickoff using Phase 1 artifacts |
 | Phase 3. Sync and subscription correctness | Not started | `xerium-realtime-backend-engineer` | depends on Phases 1-2 |
 | Phase 4. Identity, tenancy, and project access | Not started | `xerium-auth-identity-engineer` | depends on Phases 1-3 |
 | Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
@@ -76,7 +76,7 @@ Subtasks:
 
 ## Phase 1. Core Data And Execution Model
 
-Status: `In progress`
+Status: `Complete`
 
 Prerequisites:
 
@@ -92,7 +92,7 @@ Deliverables:
 
 - [x] canonical schema for users, identities, teams as tenant boundaries, projects, environments, deployments, and auth artifacts
 - [x] migration strategy for additive and breaking schema changes
-- [ ] transactional contract for queries, mutations, and change-log events
+- [x] transactional contract for queries, mutations, and change-log events
 - [x] canonical event taxonomy for runtime and admin actions
 - [x] database constraints, indexes, and tenancy boundaries documented
 
@@ -110,8 +110,9 @@ Subtasks:
 - [x] Define tenant and project ownership boundaries in database model
 - [x] Draft migration ordering and rollback strategy
 - [x] Define runtime event taxonomy for app, admin, and auth events
-- [ ] Add schema validation review by `xerium-platform-architect`
+- [x] Add schema validation review by `xerium-platform-architect`
 - [x] Add integration test plan for core schema invariants
+- [x] Link architecture validation note and PM evidence
 
 Implementation order:
 
@@ -128,7 +129,7 @@ Program manager action list:
 - [x] Review schema proposal with DBA and architect
 - [x] Review migration and event-taxonomy docs
 - [x] Record accepted scope changes and deferred items
-- [ ] Close Phase 1 only after tests and evidence are linked
+- [x] Close Phase 1 only after tests and evidence are linked
 
 Accepted scope decisions:
 
@@ -145,6 +146,32 @@ Deferred items:
 - row-level security policy implementation
 - provider-secret storage and rotation workflow
 - separate tenant table if future control-plane requirements outgrow team-as-tenant model
+
+Evidence links:
+
+- schema: `src/db/schema.sql`
+- schema tests: `tests/phase1-schema.test.ts`
+- data model: `docs/architecture/data-model.md`
+- event taxonomy: `docs/architecture/event-taxonomy.md`
+- transaction contract: `docs/architecture/transaction-contract.md`
+- architecture validation: `docs/architecture/phase1-validation.md`
+- migration strategy: `docs/developer/migrations.md`
+- verification commands: `bun run check`, `bun run migrate`, `bun run test:schema`
+
+PM closeout:
+
+- Phase 1 deliverables linked to implementation artifacts
+- Phase 1 tests linked and verified
+- Architect validation recorded and accepted
+- Phase 2 may start using Phase 1 data model, event vocabulary, and transaction contract as required inputs
+
+Phase 2 kickoff instructions:
+
+- `xerium-program-manager` starts Phase 2 with one execution slice: query registration, mutation wrapper, and internal action contract
+- `xerium-realtime-backend-engineer` owns runtime implementation
+- `xerium-platform-architect` validates runtime boundary and function contract
+- `xerium-senior-postgres-dba` validates transaction and change-log integrity
+- Phase 2 must preserve Phase 1 schema contracts; no breaking schema drift without PM approval
 
 ## Phase 2. Runtime Function Engine
 

@@ -96,5 +96,7 @@ sequenceDiagram
 - [Change-log model](./change-log.md)
 - [Data model](./data-model.md)
 - [Event taxonomy](./event-taxonomy.md)
+- [Transaction contract](./transaction-contract.md)
+- [Phase 1 validation](./phase1-validation.md)
 - [Private connectivity](./private-connectivity.md)
 - [Service map](../platform/service-map.md)
