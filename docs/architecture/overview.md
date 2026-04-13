@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Builder, architect, operator | Blueprint | 2026-04-13 | This document |
+| Builder, architect, operator | Blueprint | 2026-04-14 | This document |
 
 # Architecture Overview
 
@@ -9,7 +9,7 @@ XERIUM uses a **single-tenant, GCP-native reference architecture** centered on B
 ## Core Data Flow
 
 1. Client connects over HTTPS through Cloud Load Balancer or over WebSocket to Cloud Run.
-2. Bun runtime with Hono executes TypeScript API handlers and subscription/session logic.
+2. Bun runtime with Hono executes registered TypeScript queries, mutations, internal actions, and subscription/session logic.
 3. PgBouncer multiplexes app-side connection demand into safe database concurrency.
 4. Cloud SQL for PostgreSQL stores transactional state.
 5. Change log records committed mutations inside same transaction boundary.
@@ -96,6 +96,7 @@ sequenceDiagram
 - [Change-log model](./change-log.md)
 - [Data model](./data-model.md)
 - [Event taxonomy](./event-taxonomy.md)
+- [Runtime function engine](./runtime-function-engine.md)
 - [Transaction contract](./transaction-contract.md)
 - [Phase 1 validation](./phase1-validation.md)
 - [Private connectivity](./private-connectivity.md)

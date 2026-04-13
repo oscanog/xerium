@@ -7,6 +7,7 @@ Minimal Bun-native day-1 vertical slice for XERIUM:
 - PostgreSQL system-of-record
 - PgBouncer container included for later pool validation
 - change-log table plus polling sync loop
+- runtime registry for queries, mutations, internal actions, and jobs
 - one business entity: `tasks`
 
 ## Quick Start
@@ -89,6 +90,7 @@ Server to client:
 ## Notes
 
 - This is smallest vertical slice, not full platform.
+- Runtime now executes registered queries, mutations, internal actions, and jobs with Zod input/output contracts.
 - Sync engine currently polls `change_log`; no optimistic client SDK yet.
 - Auth, RLS, and tenancy isolation are next steps after this slice proves flow.
 - App builds `DATABASE_URL` automatically from `POSTGRES_*` env vars when full URL is not set.

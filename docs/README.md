@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Mixed | Blueprint | 2026-04-13 | This document |
+| Mixed | Blueprint | 2026-04-14 | This document |
 
 # XERIUM Documentation
 
@@ -16,7 +16,7 @@ XERIUM is documented here as a **Google Cloud-native, single-tenant, government-
 
 - Evaluating fit: [Product overview](./product/overview.md), [FAQ](./product/faq.md), [Cost model](./product/cost-model.md)
 - Building stack: [Getting started on GCP](./getting-started-gcp.md), [Architecture overview](./architecture/overview.md), [Developer guide](./developer/guide.md)
-- Core model: [Data model](./architecture/data-model.md), [Event taxonomy](./architecture/event-taxonomy.md), [Transaction contract](./architecture/transaction-contract.md), [Phase 1 validation](./architecture/phase1-validation.md), [Migration strategy](./developer/migrations.md)
+- Core model: [Data model](./architecture/data-model.md), [Event taxonomy](./architecture/event-taxonomy.md), [Runtime function engine](./architecture/runtime-function-engine.md), [Transaction contract](./architecture/transaction-contract.md), [Phase 1 validation](./architecture/phase1-validation.md), [Migration strategy](./developer/migrations.md)
 - Operating stack: [Security overview](./security/overview.md), [Operations overview](./operations/overview.md), [Risk register](./operations/risk-register.md)
 - Adopting from existing platforms: [Migration guide](./migration/from-managed-backends.md)
 - Managing delivery: [Master phase tracker](./governance/phase-tracker.md)

@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Application engineer | Blueprint | 2026-04-13 | This document |
+| Application engineer | Blueprint | 2026-04-14 | This document |
 
 # Developer Guide
 
@@ -41,6 +41,16 @@ Local goals:
 - separate command-style mutations from read endpoints where useful
 - include idempotency strategy for retried writes
 - make subscription payloads stable enough for client reconciliation
+- register queries, mutations, internal actions, and jobs through one runtime catalog
+- keep internal actions off public API paths unless explicitly promoted and reviewed
+
+## Runtime Function Model
+
+- queries are deterministic and side-effect free
+- mutations own external durable writes
+- internal actions own system and automation writes behind actor gates
+- jobs orchestrate internal actions; they do not bypass runtime boundaries
+- runtime validates both input and output contracts before values leave handler
 
 ## Migrations And Versioning
 
@@ -49,6 +59,7 @@ Local goals:
 - change-log contract changes need compatibility review
 - client-facing event changes need migration note before release
 - query and mutation semantics must follow [Transaction contract](../architecture/transaction-contract.md)
+- runtime registration and error semantics follow [Runtime function engine](../architecture/runtime-function-engine.md)
 - canonical migration sequencing and rollback guidance live in [Migration strategy](./migrations.md)
 
 ## Day-1 Path To First Real-Time App

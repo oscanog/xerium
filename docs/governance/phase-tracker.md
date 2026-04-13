@@ -26,7 +26,7 @@ This is centralized XERIUM phase tracker.
 | --- | --- | --- | --- |
 | Phase 0. Foundation and governance | Complete | `xerium-program-manager` | baseline, tracker, and team system established |
 | Phase 1. Core data and execution model | Complete | `xerium-senior-postgres-dba` | canonical model, contracts, docs, and schema tests accepted |
-| Phase 2. Runtime function engine | Not started | `xerium-realtime-backend-engineer` | ready for PM kickoff using Phase 1 artifacts |
+| Phase 2. Runtime function engine | Complete | `xerium-realtime-backend-engineer` | runtime catalog, validation, action gate, and job contract shipped |
 | Phase 3. Sync and subscription correctness | Not started | `xerium-realtime-backend-engineer` | depends on Phases 1-2 |
 | Phase 4. Identity, tenancy, and project access | Not started | `xerium-auth-identity-engineer` | depends on Phases 1-3 |
 | Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
@@ -175,7 +175,7 @@ Phase 2 kickoff instructions:
 
 ## Phase 2. Runtime Function Engine
 
-Status: `Not started`
+Status: `Complete`
 
 Prerequisites:
 
@@ -189,11 +189,11 @@ Required skills:
 
 Deliverables:
 
-- [ ] function registration model for queries, mutations, and internal actions
-- [ ] validation and error contract for function inputs and outputs
-- [ ] deterministic query execution rules
-- [ ] mutation transaction wrapper with change-log integration
-- [ ] background job and scheduled-work contract
+- [x] function registration model for queries, mutations, and internal actions
+- [x] validation and error contract for function inputs and outputs
+- [x] deterministic query execution rules
+- [x] mutation transaction wrapper with change-log integration
+- [x] background job and scheduled-work contract
 
 Acceptance checks:
 
@@ -203,13 +203,66 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Define function registration contract for queries, mutations, actions, and internal jobs
-- [ ] Define input and output validation contract
-- [ ] Implement deterministic query execution rules
-- [ ] Implement mutation transaction wrapper with audit/change-log hooks
-- [ ] Define internal action execution and permission model
-- [ ] Define background-job and scheduled-work boundaries
-- [ ] Add integration tests for query, mutation, and action execution
+- [x] Define function registration contract for queries, mutations, actions, and internal jobs
+- [x] Define input and output validation contract
+- [x] Implement deterministic query execution rules
+- [x] Implement mutation transaction wrapper with audit/change-log hooks
+- [x] Define internal action execution and permission model
+- [x] Define background-job and scheduled-work boundaries
+- [x] Add integration tests for query, mutation, and action execution
+
+Implementation order:
+
+1. Program manager marks Phase 2 active and preserves Phase 1 schema contracts.
+2. Realtime backend engineer builds runtime registry and execution wrappers.
+3. Platform architect validates query, mutation, action, and job boundaries.
+4. DBA validates atomic change-log and audit writes inside transaction wrapper.
+5. QA maps runtime acceptance checks to integration tests and PM records evidence.
+
+Program manager action list:
+
+- [x] Mark Phase 2 active
+- [x] Confirm Phase 2 uses Phase 1 contract without breaking schema drift
+- [x] Review runtime registry, validation, and error-contract design
+- [x] Review mutation, action, and job write-path boundaries
+- [x] Review integration tests and evidence links
+- [x] Close Phase 2 only after code, docs, and tests align
+
+Accepted scope decisions:
+
+- runtime registry is centralized in `src/runtime/`
+- queries, mutations, actions, and jobs share one validation and error contract
+- internal jobs must orchestrate through internal actions instead of writing database rows directly
+- bootstrap HTTP flows continue to run under synthetic `system` actor until Phase 4 auth work lands
+- Phase 2 defines job and schedule contract; persistent scheduler infrastructure is deferred
+
+Deferred items:
+
+- persistent cron or interval scheduler runner
+- durable job queue and distributed worker ownership
+- user/session-backed actor resolution at runtime boundary
+- public contract discovery endpoint for generated SDK or admin tooling
+- external idempotency-key persistence for client mutations
+
+Evidence links:
+
+- runtime engine: `src/runtime/engine.ts`
+- runtime errors: `src/runtime/errors.ts`
+- bootstrap task functions: `src/runtime/task-functions.ts`
+- runtime entrypoint: `src/runtime/index.ts`
+- API integration: `src/index.ts`
+- contracts: `src/contracts.ts`
+- database helpers: `src/db.ts`
+- integration tests: `tests/phase2-runtime.test.ts`
+- architecture note: `docs/architecture/runtime-function-engine.md`
+- verification commands: `bun run check`, `bun run test:runtime`, `bun run test:schema`, `bun run test`
+
+PM closeout:
+
+- Phase 2 runtime contract and implementation artifacts are linked
+- integration tests cover query validation, mutation atomicity, action gating, and job orchestration
+- scheduler infra remains explicitly deferred; only contract is accepted in this phase
+- Phase 3 may start using Phase 2 runtime catalog as required input
 
 ## Phase 3. Sync And Subscription Correctness
 

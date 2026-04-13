@@ -1,46 +1,72 @@
 import { Hono } from "hono";
 
 import { config } from "./config.ts";
-import { createTaskInputSchema } from "./contracts.ts";
-import { closeDb, createTask, listChangesAfter, listTasks } from "./db.ts";
+import { closeDb, listChangesAfter } from "./db.ts";
 import { RealtimeHub, type SocketState } from "./realtime.ts";
+import {
+  createRequestId,
+  runtime,
+  runtimeErrorResponse,
+  runtimeNames,
+} from "./runtime/index.ts";
+
+declare module "hono" {
+  interface ContextVariableMap {
+    requestId: string;
+  }
+}
 
 const app = new Hono();
 const hub = new RealtimeHub();
 
 hub.startPolling();
 
+app.use("*", async (c, next) => {
+  const requestId = createRequestId(c.req.header("x-request-id"));
+  c.set("requestId", requestId);
+  await next();
+});
+
 app.get("/health", async (c) => {
   try {
     await listChangesAfter(0, 1);
-    return c.json({ ok: true });
+    return c.json({ ok: true, requestId: c.get("requestId") });
   } catch (error) {
     console.error("health check failed", error);
-    return c.json({ ok: false, error: "database_unavailable" }, 503);
+    return c.json(
+      {
+        ok: false,
+        error: "database_unavailable",
+        requestId: c.get("requestId"),
+      },
+      503,
+    );
   }
 });
 
 app.get("/api/tasks", async (c) => {
-  const tasks = await listTasks();
-  return c.json({ tasks });
+  const limitRaw = c.req.query("limit");
+  const limit = limitRaw === undefined ? undefined : Number(limitRaw);
+  const result = await runtime.executeQuery(
+    runtimeNames.queries.tasksList,
+    { limit },
+    {
+      requestId: c.get("requestId"),
+    },
+  );
+  return c.json(result);
 });
 
 app.post("/api/tasks", async (c) => {
   const body = await c.req.json();
-  const parsed = createTaskInputSchema.safeParse(body);
-
-  if (!parsed.success) {
-    return c.json(
-      {
-        error: "invalid_body",
-        issues: parsed.error.flatten(),
-      },
-      400,
-    );
-  }
-
-  const change = await createTask(parsed.data);
-  return c.json({ change }, 201);
+  const result = await runtime.executeMutation(
+    runtimeNames.mutations.tasksCreate,
+    body,
+    {
+      requestId: c.get("requestId"),
+    },
+  );
+  return c.json(result, 201);
 });
 
 app.get("/api/changes", async (c) => {
@@ -57,7 +83,8 @@ app.get("/api/changes", async (c) => {
 
 app.onError((error, c) => {
   console.error("request failed", error);
-  return c.json({ error: "internal_error" }, 500);
+  const response = runtimeErrorResponse(error, c.get("requestId"));
+  return c.json(response.body, response.status);
 });
 
 const server = Bun.serve<SocketState>({
@@ -105,4 +132,3 @@ async function shutdown() {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
-
