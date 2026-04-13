@@ -94,6 +94,7 @@ sequenceDiagram
 
 - [Real-time sync model](./realtime-sync.md)
 - [Subscription protocol](./subscription-protocol.md)
+- [Auth and access model](./auth-access-model.md)
 - [Change-log model](./change-log.md)
 - [Data model](./data-model.md)
 - [Event taxonomy](./event-taxonomy.md)

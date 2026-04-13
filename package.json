@@ -8,10 +8,13 @@
     "start": "bun src/index.ts",
     "migrate": "bun src/migrate.ts",
     "check": "bunx tsc --noEmit",
-    "test": "bun run test:schema && bun run test:runtime && bun run test:sync",
+    "test": "bun run test:schema && bun run test:runtime && bun run test:sync && bun run test:auth",
     "test:schema": "bun test tests/phase1-schema.test.ts",
     "test:runtime": "bun test tests/phase2-runtime.test.ts",
     "test:sync": "bun test tests/phase3-sync.test.ts",
+    "test:auth": "bun run test:auth-runtime && bun run test:auth-e2e",
+    "test:auth-runtime": "bun test tests/phase4-auth-runtime.test.ts",
+    "test:auth-e2e": "bun test tests/phase4-auth-e2e.test.ts",
     "sync:load": "bun scripts/phase3-sync-load.ts"
   },
   "dependencies": {

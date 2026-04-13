@@ -28,7 +28,7 @@ This is centralized XERIUM phase tracker.
 | Phase 1. Core data and execution model | Complete | `xerium-senior-postgres-dba` | canonical model, contracts, docs, and schema tests accepted |
 | Phase 2. Runtime function engine | Complete | `xerium-realtime-backend-engineer` | runtime catalog, validation, action gate, and job contract shipped |
 | Phase 3. Sync and subscription correctness | Complete | `xerium-realtime-backend-engineer` | replay/resume protocol, E2E coverage, and load harness shipped |
-| Phase 4. Identity, tenancy, and project access | Not started | `xerium-auth-identity-engineer` | depends on Phases 1-3 |
+| Phase 4. Identity, tenancy, and project access | Complete | `xerium-auth-identity-engineer` | hierarchy, session auth, role matrix, provider review gate, and auth tests shipped |
 | Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
 | Phase 6. SDK, CLI, and developer UX | Not started | `xerium-sdk-dx-engineer` | depends on Phases 2-5 |
 | Phase 7. Cloud operations and security hardening | Not started | `xerium-senior-devops` | depends on Phases 1-6 baseline stability |
@@ -357,7 +357,7 @@ PM closeout:
 
 ## Phase 4. Identity, Tenancy, And Project Access
 
-Status: `Not started`
+Status: `Complete`
 
 Prerequisites:
 
@@ -371,27 +371,87 @@ Required skills:
 
 Deliverables:
 
-- [ ] user, team, tenant, project, and environment hierarchy
-- [ ] session, token, API key, and service-account model
-- [ ] role and permission matrix for project-scoped access
-- [ ] auth-provider integration contract
-- [ ] audit trail for auth and admin changes
+- [x] user, team, tenant, project, and environment hierarchy
+- [x] session, token, API key, and service-account model
+- [x] role and permission matrix for project-scoped access
+- [x] auth-provider integration contract
+- [x] audit trail for auth and admin changes
 
 Acceptance checks:
 
-- project access model is consistent across API, database, and GUI
+- project access model is consistent across API, database, and Phase 5 GUI contract docs
 - admin and member actions are traceable
 - dangerous auth actions require explicit policy and review
 
 Subtasks:
 
-- [ ] Define user, team as tenant boundary, project, and environment hierarchy
-- [ ] Define membership, roles, and scoped permissions
-- [ ] Define sessions, tokens, API keys, service accounts, and provider links
-- [ ] Define project-level admin and member flows
-- [ ] Define auth and admin audit event schema
-- [ ] Add integration tests for auth boundary enforcement
-- [ ] Add end-to-end tests for sign-in, project access, role changes, and session invalidation
+- [x] Define user, team as tenant boundary, project, and environment hierarchy
+- [x] Define membership, roles, and scoped permissions
+- [x] Define sessions, tokens, API keys, service accounts, and provider links
+- [x] Define project-level admin and member flows
+- [x] Define auth and admin audit event schema
+- [x] Add integration tests for auth boundary enforcement
+- [x] Add end-to-end tests for sign-in, project access, role changes, and session invalidation
+
+Implementation order:
+
+1. Program manager marks Phase 4 active after Phase 3 closeout.
+2. Auth identity engineer implements bootstrap, sign-in, membership, session revoke, provider config, and key issuance flows.
+3. Platform architect validates hierarchy and permission contract.
+4. Security engineer validates review gate, hashed-secret storage, and audit evidence.
+5. Program manager records API, docs, and test evidence before Phase 5 handoff.
+
+Program manager action list:
+
+- [x] Mark Phase 4 active
+- [x] Confirm Phase 4 keeps team-as-tenant boundary from Phase 1
+- [x] Review role matrix and protected route surface
+- [x] Review dangerous auth action review gate
+- [x] Review integration and end-to-end auth evidence
+- [x] Close Phase 4 only after docs, API, and tests align
+
+Accepted scope decisions:
+
+- team remains tenant boundary in current implementation
+- bearer session auth is current protected-route request principal
+- API keys and service-account keys are issued in Phase 4, but request auth for them is deferred
+- `dev` is current sign-in provider for local and test workflows
+- auth-provider rows store integration metadata only, not provider secrets
+
+Deferred items:
+
+- invitation and approval workflow
+- API-key request auth
+- service-account request auth
+- provider-secret storage and rotation
+- step-up auth and multi-party approval for highest-risk admin actions
+
+Evidence links:
+
+- auth runtime: `src/runtime/auth-functions.ts`
+- auth helpers: `src/auth.ts`
+- auth data helpers: `src/auth-db.ts`
+- API integration: `src/server.ts`
+- contracts: `src/contracts.ts`
+- auth model doc: `docs/architecture/auth-access-model.md`
+- security posture: `docs/security/overview.md`
+- integration tests: `tests/phase4-auth-runtime.test.ts`
+- end-to-end tests: `tests/phase4-auth-e2e.test.ts`
+- verification commands: `bun run check`, `bun run test:auth-runtime`, `bun run test:auth-e2e`
+
+PM closeout:
+
+- bootstrap, sign-in, project access, role change, provider review gate, and session revoke paths are implemented
+- API key and service-account issuance are implemented with hashed-secret storage
+- auth and admin mutations append change-log plus audit evidence
+- Phase 5 may build control-plane GUI directly on Phase 4 route and permission contract
+
+Phase 5 kickoff instructions:
+
+- `xerium-program-manager` starts Phase 5 using Phase 4 auth and permission contract as fixed input
+- `xerium-control-plane-frontend-engineer` owns GUI shell, project admin flows, and auth settings screens
+- `xerium-auth-identity-engineer` stays attached for admin route integration and role-gating review
+- `xerium-realtime-backend-engineer` supports admin activity views and status surfaces where realtime is needed
 
 ## Phase 5. Control Plane GUI And Admin Console
 

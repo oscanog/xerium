@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Security reviewer, operator, architect | Blueprint | 2026-04-13 | This document |
+| Security reviewer, operator, architect | Current | 2026-04-14 | This document |
 
 # Security Overview
 
@@ -10,6 +10,9 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 
 ### Identity And Access
 
+- bearer session auth for current protected API surface
+- team and project roles enforced in runtime before admin mutations
+- API-key and service-account secrets stored as hashes, not raw values
 - service accounts scoped per workload
 - secrets stored in Secret Manager
 - application auth separated from infrastructure auth
@@ -34,11 +37,13 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 - validate all API inputs at boundary
 - prefer explicit authorization checks plus database enforcement
 - keep mutation side effects bounded and observable
+- require explicit review evidence for auth-provider changes
 - use dependency review and image scanning in delivery pipeline
 
 ### Audit And Evidence
 
 - log admin actions, deployment changes, and critical mutations
+- auth sign-in, session revoke, membership changes, provider changes, and key issuance now write audit records
 - tie product claims to evidence links and review dates
 - preserve enough metadata for incident investigation and access review
 
@@ -65,12 +70,17 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 
 ## Status Notes
 
+- `Current`: hashed bearer-session auth for protected admin and project routes
+- `Current`: explicit role checks for membership admin, auth-provider admin, and key issuance
+- `Current`: reviewed auth-provider mutation contract with `reviewed` plus `policyNote`
 - `Target-state`: RLS on sensitive data paths
+- `Planned`: API-key and service-account request auth
 - `Planned`: formal control mapping to external frameworks
 - `Planned`: automated evidence collection for key operational controls
 
 ## Related Reading
 
 - [Private connectivity](../architecture/private-connectivity.md)
+- [Auth and access model](../architecture/auth-access-model.md)
 - [Operations overview](../operations/overview.md)
 - [Claims matrix](../governance/claims-matrix.md)

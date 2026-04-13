@@ -52,6 +52,14 @@ Local goals:
 - jobs orchestrate internal actions; they do not bypass runtime boundaries
 - runtime validates both input and output contracts before values leave handler
 
+## Current Auth Bootstrap
+
+- first-owner setup uses `POST /api/setup/bootstrap`
+- later local sign-in uses `POST /api/auth/dev/sign-in`
+- protected routes expect `Authorization: Bearer <sessionToken>`
+- session auth is current request path; API keys and service-account keys are issued now but request auth for them is deferred
+- project membership and auth-admin routes follow [Auth and access model](../architecture/auth-access-model.md)
+
 ## Migrations And Versioning
 
 - schema changes are versioned and reversible where practical

@@ -37,9 +37,19 @@ Minimal Bun-native day-1 vertical slice for XERIUM:
    bun run dev
    ```
 
-## Day-1 Endpoints
+## Current Endpoints
 
 - `GET /health`
+- `POST /api/setup/bootstrap`
+- `POST /api/auth/dev/sign-in`
+- `GET /api/auth/me`
+- `GET /api/projects/:projectId`
+- `POST /api/projects/:projectId/memberships`
+- `PATCH /api/projects/:projectId/memberships/:userId`
+- `POST /api/auth/sessions/revoke`
+- `POST /api/projects/:projectId/auth-providers`
+- `POST /api/projects/:projectId/api-keys`
+- `POST /api/projects/:projectId/service-accounts`
 - `GET /api/tasks`
 - `POST /api/tasks`
 - `GET /api/changes?after=0`
@@ -110,6 +120,7 @@ Server to client:
 - This is smallest vertical slice, not full platform.
 - Runtime now executes registered queries, mutations, internal actions, and jobs with Zod input/output contracts.
 - Sync engine currently polls `change_log`; no optimistic client SDK yet.
-- Auth, RLS, and tenancy isolation are next steps after this slice proves flow.
+- Auth bootstrap, session auth, project membership admin, auth-provider review gate, API key issuance, and service-account issuance are now implemented.
+- Bearer session auth is current protected-route path. API-key and service-account request auth are still deferred.
 - App builds `DATABASE_URL` automatically from `POSTGRES_*` env vars when full URL is not set.
 - Default local app connection uses PostgreSQL on `15432` for first smoke runs. PgBouncer is exposed on `16432` for later pool validation.

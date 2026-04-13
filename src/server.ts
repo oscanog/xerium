@@ -1,18 +1,23 @@
 import { Hono } from "hono";
 
+import { authenticateSessionToken, parseBearerToken, type AuthenticatedSession } from "./auth.ts";
 import { config } from "./config.ts";
 import { closeDb, listChangesAfter } from "./db.ts";
 import { RealtimeHub, type SocketState } from "./realtime.ts";
+import { RuntimeError } from "./runtime/errors.ts";
 import {
   createRequestId,
+  isRuntimeError,
   runtime,
   runtimeErrorResponse,
   runtimeNames,
+  type RuntimeRequestOptions,
 } from "./runtime/index.ts";
 
 declare module "hono" {
   interface ContextVariableMap {
     requestId: string;
+    auth: AuthenticatedSession | null;
   }
 }
 
@@ -22,6 +27,24 @@ export type AppServer = {
   server: Bun.Server<SocketState>;
   shutdown: (closeDatabase?: boolean) => Promise<void>;
 };
+
+function requireAuth(auth: AuthenticatedSession | null) {
+  if (!auth) {
+    throw new RuntimeError("forbidden", "Valid session required.", 403);
+  }
+
+  return auth;
+}
+
+function buildRuntimeOptions(
+  requestId: string,
+  auth: AuthenticatedSession | null,
+): RuntimeRequestOptions {
+  return {
+    requestId,
+    actor: auth?.actor,
+  };
+}
 
 export async function startAppServer(
   options: {
@@ -40,6 +63,12 @@ export async function startAppServer(
   app.use("*", async (c, next) => {
     const requestId = createRequestId(c.req.header("x-request-id"));
     c.set("requestId", requestId);
+
+    const authorization = c.req.header("authorization");
+    const bearerToken = parseBearerToken(authorization);
+    const auth = bearerToken ? await authenticateSessionToken(bearerToken) : null;
+    c.set("auth", auth);
+
     await next();
   });
 
@@ -60,15 +89,141 @@ export async function startAppServer(
     }
   });
 
+  app.post("/api/setup/bootstrap", async (c) => {
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.authBootstrap,
+      body,
+      {
+        requestId: c.get("requestId"),
+      },
+    );
+    return c.json(result, 201);
+  });
+
+  app.post("/api/auth/dev/sign-in", async (c) => {
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.authDevSignIn,
+      body,
+      {
+        requestId: c.get("requestId"),
+      },
+    );
+    return c.json(result, 201);
+  });
+
+  app.get("/api/auth/me", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const result = await runtime.executeQuery(
+      runtimeNames.queries.authCurrentUser,
+      {},
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.get("/api/projects/:projectId", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const result = await runtime.executeQuery(
+      runtimeNames.queries.projectsGetAccessible,
+      {
+        projectId: c.req.param("projectId"),
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/projects/:projectId/memberships", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsMembersAdd,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result, 201);
+  });
+
+  app.patch("/api/projects/:projectId/memberships/:userId", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsMembersSetRole,
+      {
+        projectId: c.req.param("projectId"),
+        userId: c.req.param("userId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/auth/sessions/revoke", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.authSessionsRevoke,
+      body,
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/projects/:projectId/auth-providers", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsAuthProvidersUpsert,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/projects/:projectId/api-keys", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsApiKeysCreate,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result, 201);
+  });
+
+  app.post("/api/projects/:projectId/service-accounts", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsServiceAccountsCreate,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result, 201);
+  });
+
   app.get("/api/tasks", async (c) => {
     const limitRaw = c.req.query("limit");
     const limit = limitRaw === undefined ? undefined : Number(limitRaw);
     const result = await runtime.executeQuery(
       runtimeNames.queries.tasksList,
       { limit },
-      {
-        requestId: c.get("requestId"),
-      },
+      buildRuntimeOptions(c.get("requestId"), c.get("auth")),
     );
     return c.json(result);
   });
@@ -78,9 +233,7 @@ export async function startAppServer(
     const result = await runtime.executeMutation(
       runtimeNames.mutations.tasksCreate,
       body,
-      {
-        requestId: c.get("requestId"),
-      },
+      buildRuntimeOptions(c.get("requestId"), c.get("auth")),
     );
     return c.json(result, 201);
   });
@@ -98,7 +251,10 @@ export async function startAppServer(
   });
 
   app.onError((error, c) => {
-    console.error("request failed", error);
+    if (!isRuntimeError(error) || error.status >= 500) {
+      console.error("request failed", error);
+    }
+
     const response = runtimeErrorResponse(error, c.get("requestId"));
     return c.json(response.body, response.status);
   });
