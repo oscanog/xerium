@@ -1,0 +1,95 @@
+# XERIUM Day-1 Scaffold
+
+Minimal Bun-native day-1 vertical slice for XERIUM:
+
+- Hono HTTP API
+- Bun WebSocket endpoint
+- PostgreSQL system-of-record
+- PgBouncer container included for later pool validation
+- change-log table plus polling sync loop
+- one business entity: `tasks`
+
+## Quick Start
+
+1. Local `.env` is already seeded for dev. If you want a different password or port, edit it first.
+2. Start local data services:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   bun install
+   ```
+
+4. Apply schema:
+
+   ```bash
+   bun run migrate
+   ```
+
+5. Start app:
+
+   ```bash
+   bun run dev
+   ```
+
+## Day-1 Endpoints
+
+- `GET /health`
+- `GET /api/tasks`
+- `POST /api/tasks`
+- `GET /api/changes?after=0`
+- `WS /ws`
+
+## WebSocket Messages
+
+Client to server:
+
+```json
+{ "type": "subscribe", "channel": "tasks" }
+```
+
+```json
+{ "type": "unsubscribe", "channel": "tasks" }
+```
+
+```json
+{ "type": "ping" }
+```
+
+Server to client:
+
+```json
+{ "type": "subscribed", "channel": "tasks" }
+```
+
+```json
+{
+  "type": "task.changed",
+  "channel": "tasks",
+  "change": {
+    "changeId": 1,
+    "entityType": "task",
+    "entityId": "task_123",
+    "eventType": "task.created",
+    "tenantScope": "local",
+    "payload": {
+      "id": "task_123",
+      "title": "First task",
+      "status": "open"
+    },
+    "createdAt": "2026-04-13T00:00:00.000Z"
+  }
+}
+```
+
+## Notes
+
+- This is smallest vertical slice, not full platform.
+- Sync engine currently polls `change_log`; no optimistic client SDK yet.
+- Auth, RLS, and tenancy isolation are next steps after this slice proves flow.
+- App builds `DATABASE_URL` automatically from `POSTGRES_*` env vars when full URL is not set.
+- Default local app connection uses PostgreSQL on `15432` for first smoke runs. PgBouncer is exposed on `16432` for later pool validation.
