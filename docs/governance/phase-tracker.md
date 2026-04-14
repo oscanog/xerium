@@ -579,8 +579,8 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Define client SDK package boundaries, public entrypoints, and versioning model
-- [ ] Define generated type publication flow from server contracts
+- [x] Define client SDK package boundaries, public entrypoints, and versioning model
+- [x] Define generated type publication flow from server contracts
 - [ ] Build SDK entrypoints for queries, mutations, subscriptions, and current auth flows
 - [ ] Build CLI bootstrap, local-dev, and project-link commands
 - [ ] Create examples for queries, mutations, subscriptions, and auth flows
@@ -609,8 +609,8 @@ Program manager action list:
 - [x] Confirm Phase 6 uses the current runtime, auth, sync, and control-plane contracts as fixed inputs
 - [x] Assign the first execution task to `xerium-sdk-dx-engineer` with explicit deliverable and acceptance check
 - [x] Sequence follow-on runtime metadata and QA verification tasks after the SDK DX plan review
-- [ ] Review the SDK package-boundary, public-entrypoint, versioning, and generated-type publication proposal
-- [ ] Review CLI command surface and first-run developer flow
+- [x] Review the SDK package-boundary, public-entrypoint, versioning, and generated-type publication proposal
+- [x] Review CLI command surface and first-run developer flow
 - [ ] Review examples, docs, and verification evidence
 - [ ] Close Phase 6 only after SDK, CLI, docs, and tests align
 
@@ -623,6 +623,7 @@ Accepted scope decisions:
 - the first SDK surface targets queries, mutations, subscriptions, and current session-based auth flows built in Phases 4-5
 - CLI flows must call the current reviewed HTTP and control-plane APIs; Phase 6 does not introduce privileged backdoor endpoints for DX convenience
 - a public contract discovery endpoint is optional in Phase 6; static generation from repo contracts is acceptable if parity tests prove the generated types stay aligned
+- `src/sdk-metadata.ts` is the reviewed machine-readable catalog for approved JSON and realtime client surfaces; generation should consume it instead of parsing server source text
 
 Deferred items:
 
@@ -639,6 +640,9 @@ Evidence links:
 - runtime catalog input: `src/runtime/index.ts`
 - auth and admin API inputs: `src/server.ts`, `src/runtime/auth-functions.ts`
 - control-plane input: `src/control-plane.ts`
+- reviewed client metadata: `src/sdk-metadata.ts`
+- package boundary and generation plan: `docs/architecture/sdk-cli-boundary-plan.md`
+- DX verification plan: `docs/operations/sdk-cli-verification-plan.md`
 - developer onboarding baseline: `docs/developer/guide.md`
 - auth and control-plane architecture inputs: `docs/architecture/auth-access-model.md`, `docs/architecture/control-plane-admin-console.md`
 - verification commands: `bun run check`, `bun run test`, `bun test tests/phase6-sdk-types.test.ts`, `bun test tests/phase6-cli-e2e.test.ts`
@@ -646,9 +650,11 @@ Evidence links:
 PM closeout:
 
 - Phase 6 is active with verified prerequisites from Phases 2-5
-- owner skills, implementation order, acceptance checks, and verification expectations are now explicit
-- exact SDK and CLI artifact paths remain open until `Task 6.1` records them and PM reviews the result
+- Task 6.1 is approved through the package-boundary note and generation plan
+- Task 6.2 has a reviewed metadata baseline in `src/sdk-metadata.ts`
+- Task 6.3 has a concrete verification plan in `docs/operations/sdk-cli-verification-plan.md`
 - Phase 7 stays blocked until Phase 6 ships SDK, CLI, examples, docs, and DX verification evidence
+
 ## Phase 7. Cloud Operations And Security Hardening
 
 Status: `Not started`
