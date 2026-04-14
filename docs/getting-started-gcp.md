@@ -8,8 +8,8 @@ This guide shows fastest path to stand up XERIUM as a **single-tenant reference 
 
 ## What This Guide Delivers
 
-- `Current`: clear deployment path, environment layout, Terraform baseline, and verification steps
-- `Planned`: deploy validation automation and packaged environment smoke harness
+- `Current`: clear deployment path, environment layout, Terraform baseline, and deploy-smoke prep path
+- `Planned`: CI-driven deploy validation automation and managed environment smoke evidence collection
 - `Target-state`: repeatable tenant creation with measured latency, cost, and security baselines
 
 ## Reference Deployment Shape
@@ -50,7 +50,10 @@ Current repo baseline for this path:
 - `infra/terraform/environments/prod/`
 - [Cloud deployment baseline](./operations/cloud-deployment-baseline.md)
 - [Environment promotion path](./operations/environment-promotion.md)
+- [Observability baseline](./operations/observability-baseline.md)
+- [Deploy validation](./operations/deploy-validation.md)
 - [IAM and workload identity](./security/iam-workload-identity.md)
+- [Hardening checklist](./security/hardening-checklist.md)
 - [Database safety and recovery](./operations/database-safety-and-recovery.md)
 
 ## Environment Checklist

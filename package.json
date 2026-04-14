@@ -8,7 +8,7 @@
                     "start":  "bun src/index.ts",
                     "migrate":  "bun src/migrate.ts",
                     "check":  "bunx tsc --noEmit",
-                    "test":  "bun run test:schema \u0026\u0026 bun run test:runtime \u0026\u0026 bun run test:sync \u0026\u0026 bun run test:auth \u0026\u0026 bun run test:control-plane \u0026\u0026 bun run test:phase6",
+                    "test":  "bun run test:schema \u0026\u0026 bun run test:runtime \u0026\u0026 bun run test:sync \u0026\u0026 bun run test:auth \u0026\u0026 bun run test:control-plane \u0026\u0026 bun run test:phase6 \u0026\u0026 bun run test:phase7",
                     "test:schema":  "bun test tests/phase1-schema.test.ts",
                     "test:runtime":  "bun test tests/phase2-runtime.test.ts",
                     "test:sync":  "bun test tests/phase3-sync.test.ts",
@@ -21,7 +21,9 @@
                     "cli":  "bun src/cli/index.ts",
                     "test:sdk-types":  "bun run generate:sdk \u0026\u0026 bun test tests/phase6-sdk-types.test.ts",
                     "test:cli-e2e":  "bun run generate:sdk \u0026\u0026 bun test tests/phase6-cli-e2e.test.ts",
-                    "test:phase6":  "bun run test:sdk-types \u0026\u0026 bun run test:cli-e2e"
+                    "test:phase6":  "bun run test:sdk-types \u0026\u0026 bun run test:cli-e2e",
+                    "smoke:deployed":  "bun scripts/deployed-smoke.ts",
+                    "test:phase7":  "bun test tests/phase7-deployed-smoke.test.ts"
                 },
     "dependencies":  {
                          "hono":  "^4.8.3",

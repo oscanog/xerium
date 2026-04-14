@@ -68,6 +68,8 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 - dependency and image review in delivery path
 - documented break-glass process for emergencies
 
+Detailed checklist and signoff table live in [Hardening checklist](./hardening-checklist.md).
+
 ## Status Notes
 
 - `Current`: hashed bearer-session auth for protected admin and project routes
@@ -83,5 +85,6 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 - [Private connectivity](../architecture/private-connectivity.md)
 - [Auth and access model](../architecture/auth-access-model.md)
 - [IAM and workload identity](./iam-workload-identity.md)
+- [Hardening checklist](./hardening-checklist.md)
 - [Operations overview](../operations/overview.md)
 - [Claims matrix](../governance/claims-matrix.md)

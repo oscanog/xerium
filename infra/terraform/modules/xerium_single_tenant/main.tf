@@ -207,10 +207,10 @@ resource "google_sql_database_instance" "primary" {
     }
 
     insights_config {
-      query_insights_enabled = true
-      query_string_length    = 1024
+      query_insights_enabled  = true
+      query_string_length     = 1024
       record_application_tags = true
-      record_client_address  = false
+      record_client_address   = false
     }
 
     database_flags {
@@ -301,7 +301,7 @@ resource "google_cloud_run_v2_service" "app" {
       }
 
       env {
-        name  = "POSTGRES_PASSWORD"
+        name = "POSTGRES_PASSWORD"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.db_password.secret_id
@@ -367,7 +367,7 @@ resource "google_cloud_run_v2_service" "app" {
       }
 
       env {
-        name  = "DB_PASSWORD"
+        name = "DB_PASSWORD"
         value_source {
           secret_key_ref {
             secret  = google_secret_manager_secret.db_password.secret_id

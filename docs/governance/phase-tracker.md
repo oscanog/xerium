@@ -31,7 +31,7 @@ This is centralized XERIUM phase tracker.
 | Phase 4. Identity, tenancy, and project access | Complete | `xerium-auth-identity-engineer` | hierarchy, session auth, role matrix, provider review gate, and auth tests shipped |
 | Phase 5. Control plane GUI and admin console | Complete | `xerium-control-plane-frontend-engineer` | control-plane shell, admin APIs, docs, and E2E coverage shipped and verified |
 | Phase 6. SDK, CLI, and developer UX | Complete | `xerium-sdk-dx-engineer` | SDK, CLI, examples, troubleshooting, and end-to-end verification are aligned and accepted |
-| Phase 7. Cloud operations and security hardening | In progress | `xerium-senior-devops` | deployment module, IAM model, and DB recovery baseline shipped; monitoring, smoke, and hardening signoff still open |
+| Phase 7. Cloud operations and security hardening | In progress | `xerium-senior-devops` | deployment module, IAM model, DB recovery baseline, observability prep, and smoke prep shipped; local Terraform validate passed; live cloud validation still open |
 | Phase 8. Release readiness and milestone close | Not started | `xerium-qa-release-engineer` | depends on all earlier phases |
 
 ## Phase 0. Foundation And Governance
@@ -686,7 +686,7 @@ Deliverables:
 
 - [x] cloud deployment modules and environment promotion path
 - [x] secret, key, and IAM model
-- [ ] monitoring, logging, alerts, and cost dashboards
+- [x] monitoring, logging, alerts, and cost dashboards baseline
 - [x] backup, restore, and incident runbooks
 - [ ] hardening checklist and security review signoff
 
@@ -700,11 +700,11 @@ Subtasks:
 
 - [x] Build cloud deployment modules and environment promotion flow
 - [x] Define secret, key, IAM, and workload identity model
-- [ ] Configure monitoring, logging, traces, alerts, and cost dashboards
+- [x] Prepare monitoring, logging, traces, alerts, and cost dashboard baseline
 - [x] Build backup, restore, and incident runbooks
 - [ ] Validate security hardening checklist and signoff path
-- [ ] Add integration checks for deploy, migrate, rollback, and restore workflows
-- [ ] Add end-to-end environment smoke test for deployed project, auth, and admin surfaces
+- [x] Prepare integration checks for deploy, migrate, rollback, and restore workflows
+- [x] Prepare end-to-end environment smoke path for deployed project, auth, and admin surfaces
 
 Implementation order:
 
@@ -712,13 +712,16 @@ Implementation order:
 2. Program manager assigns the first execution task to `xerium-senior-devops` to establish cloud deployment modules, environment promotion path, and rollback boundary.
 3. `xerium-security-compliance-engineer` defines the secret, IAM, workload identity, and admin-access model on the approved deployment baseline.
 4. `xerium-senior-postgres-dba` defines backup, restore, migration safety, and pool sizing guidance against the approved cloud topology.
-5. Program manager records deploy, rollback, restore, and environment-smoke evidence before Phase 8 handoff.
+5. `xerium-senior-devops` and `xerium-security-compliance-engineer` add observability baseline, hardening checklist, and deploy-validation prep without claiming cloud apply success.
+6. Program manager records deploy, rollback, restore, and environment-smoke evidence before Phase 8 handoff.
 
 Execution task assignments:
 
 - `Task 7.1 Cloud deployment baseline` | owner skill: `xerium-senior-devops` | dependencies: stable outputs of Phases 1-6 plus current local deployment inputs in `docker-compose.yml`, `.env.example`, `docs/getting-started-gcp.md`, `docs/operations/overview.md`, and `docs/security/overview.md` | deliverable: approved deployment modules and environment promotion path for runtime, database connectivity, networking, and rollback boundary | acceptance check: deploy and rollback path is documented, reproducible, and does not require changing reviewed runtime or auth contracts
 - `Task 7.2 Secret, IAM, and workload identity model` | owner skill: `xerium-security-compliance-engineer` | dependencies: approved `Task 7.1` deployment baseline | deliverable: least-privilege model for runtime identities, CI access, secret storage, key rotation, and admin operations | acceptance check: secret flow avoids public sprawl, workload identity boundaries are documented, and rotation responsibilities are named
 - `Task 7.3 Database safety and recovery model` | owner skill: `xerium-senior-postgres-dba` | dependencies: stable Phase 1 schema plus reviewed `Task 7.1` deployment baseline | deliverable: backup, restore, PITR, migration safety, and pool sizing guidance for cloud deployment | acceptance check: restore path, migration guardrails, and private database exposure boundaries are documented and testable
+- `Task 7.4 Observability and hardening baseline prep` | owner skills: `xerium-senior-devops`, `xerium-security-compliance-engineer` | dependencies: approved `Task 7.1` and `Task 7.2` outputs | deliverable: observability baseline, alert ownership map, cost-dashboard guidance, and environment hardening checklist with signoff template | acceptance check: docs match approved cloud topology, owners are named, and no live deployment claim is made without evidence
+- `Task 7.5 Deploy smoke and integration-check prep` | owner skills: `xerium-senior-devops`, `xerium-qa-release-engineer` | dependencies: approved `Task 7.1`, `Task 7.2`, and `Task 7.3` outputs | deliverable: rehearsable smoke command plus deploy or migrate or rollback or restore evidence checklist | acceptance check: operator can run one documented command against a deployed base URL without editing app code
 
 Program manager action list:
 
@@ -727,6 +730,7 @@ Program manager action list:
 - [x] Assign the first execution task to `xerium-senior-devops` with explicit deliverable and acceptance check
 - [x] Sequence security and database recovery tasks after the deployment baseline
 - [x] Review deployment baseline, IAM model, and recovery evidence
+- [x] Approve Task 7.4 and Task 7.5 prep scope without treating prep docs as live-cloud proof
 - [ ] Close Phase 7 only after deploy, rollback, restore, and environment smoke checks align
 
 Accepted scope decisions:
@@ -737,6 +741,7 @@ Accepted scope decisions:
 - secret handling must use managed secret storage and least-privilege identities by default
 - Phase 7 baseline now includes repo-native Docker image build, Terraform env roots for `dev`/`stage`/`prod`, runtime secret storage in Secret Manager, and Cloud SQL private-IP posture.
 - production closeout still requires deployed validation for load balancer edge, monitoring, rollback execution, and smoke checks before Phase 8.
+- Phase 7 now includes observability baseline, hardening checklist, and deployed-smoke prep as current artifacts; actual cloud apply evidence remains required.
 
 Deferred items:
 
@@ -752,11 +757,17 @@ Evidence links:
 - phase tracker dependency source: `docs/governance/phase-tracker.md`
 - build artifact input: `Dockerfile`
 - Terraform baseline: `infra/terraform/README.md`, `infra/terraform/modules/xerium_single_tenant/`, `infra/terraform/environments/dev/`, `infra/terraform/environments/stage/`, `infra/terraform/environments/prod/`
+- Terraform lock files: `infra/terraform/environments/dev/.terraform.lock.hcl`, `infra/terraform/environments/stage/.terraform.lock.hcl`, `infra/terraform/environments/prod/.terraform.lock.hcl`
 - deployment baseline doc: `docs/operations/cloud-deployment-baseline.md`
 - environment promotion doc: `docs/operations/environment-promotion.md`
+- observability baseline doc: `docs/operations/observability-baseline.md`
 - IAM and workload identity doc: `docs/security/iam-workload-identity.md`
+- hardening checklist doc: `docs/security/hardening-checklist.md`
 - DB safety and recovery doc: `docs/operations/database-safety-and-recovery.md`
 - incident runbook: `docs/operations/incident-runbook.md`
+- deploy validation doc: `docs/operations/deploy-validation.md`
+- deployed smoke script: `scripts/deployed-smoke.ts`
+- deployed smoke prep test: `tests/phase7-deployed-smoke.test.ts`
 
 PM closeout:
 
@@ -764,7 +775,10 @@ PM closeout:
 - `Task 7.1` delivered repo-native Docker build path, Terraform deployment baseline, and promotion-path docs
 - `Task 7.2` delivered least-privilege IAM, workload identity, and secret-handling baseline
 - `Task 7.3` delivered DB safety, PITR, restore-threshold, and incident-runbook baseline
-- Phase 7 remains open because monitoring and alerting config, hardening signoff, deploy or rollback or restore checks, and deployed smoke validation are still pending
+- `Task 7.4` delivered observability and hardening-prep docs without claiming applied cloud state
+- `Task 7.5` delivered rehearsable deployed-smoke and validation-prep path
+- local Terraform verification passed with `fmt` plus `validate` across `dev`, `stage`, and `prod`
+- Phase 7 remains open because live-cloud alert routing, hardening signoff, deploy or rollback or restore execution, and deployed smoke evidence are still pending
 
 ## Phase 8. Release Readiness And Milestone Close
 

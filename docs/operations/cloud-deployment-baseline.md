@@ -71,6 +71,5 @@ No rebuild between environments.
 ## Known Open Items
 
 - HTTPS load balancer, Cloud Armor, and DNS attachment still need deploy verification in Phase 7 closeout.
-- Monitoring, alerts, and cost dashboards still open.
-- Deployed smoke test still open.
-
+- Observability baseline and hardening checklist now exist, but live alert routing and signoff are still open.
+- Deployed smoke command now exists, but deployed smoke evidence is still open.

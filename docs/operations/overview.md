@@ -18,7 +18,9 @@ Phase 7 baseline artifacts:
 
 - [Cloud deployment baseline](./cloud-deployment-baseline.md)
 - [Environment promotion path](./environment-promotion.md)
+- [Observability baseline](./observability-baseline.md)
 - [Database safety and recovery](./database-safety-and-recovery.md)
+- [Deploy validation](./deploy-validation.md)
 - [Incident runbook](./incident-runbook.md)
 
 ## Release Model
@@ -50,6 +52,7 @@ Detailed current runbooks live in [Database safety and recovery](./database-safe
 | Cost | unexpected egress, log growth, overprovisioned database tiers |
 
 Current local sync verification harness and measurement rules live in [Sync load plan](./sync-load-plan.md).
+Phase 7 observability ownership, dashboard minimums, and alert baseline live in [Observability baseline](./observability-baseline.md).
 
 ## Incident Basics
 
@@ -65,5 +68,6 @@ Current local sync verification harness and measurement rules live in [Sync load
 - restore path tested
 - alerting wired to owners
 - dashboards exist for app, pooler, database, and sync engine
+- deployed smoke command rehearsed with [Deploy validation](./deploy-validation.md)
 - security controls from [Security overview](../security/overview.md) applied
 - open risks reviewed in [Risk register](./risk-register.md)
