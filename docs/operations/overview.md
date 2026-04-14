@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Operator, platform engineer | Blueprint | 2026-04-14 | This document |
+| Operator, platform engineer | Current | 2026-04-14 | This document |
 
 # Operations Overview
 
@@ -13,6 +13,13 @@ XERIUM is designed so a small team can operate a real-time stack without a full 
 - Cloud SQL for PostgreSQL stores system state and change log
 - Cloud Load Balancer terminates HTTPS and applies edge controls
 - Cloud Monitoring, Logging, and alerting watch app, database, and cost signals
+
+Phase 7 baseline artifacts:
+
+- [Cloud deployment baseline](./cloud-deployment-baseline.md)
+- [Environment promotion path](./environment-promotion.md)
+- [Database safety and recovery](./database-safety-and-recovery.md)
+- [Incident runbook](./incident-runbook.md)
 
 ## Release Model
 
@@ -28,6 +35,8 @@ XERIUM is designed so a small team can operate a real-time stack without a full 
 - document restore steps before production launch
 - test restore on schedule, not only on incident day
 - export critical evidence and audit data to durable storage when required
+
+Detailed current runbooks live in [Database safety and recovery](./database-safety-and-recovery.md) and [Incident runbook](./incident-runbook.md).
 
 ## Monitoring Priorities
 

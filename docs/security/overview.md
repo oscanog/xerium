@@ -82,5 +82,6 @@ XERIUM aims for **government-grade design posture** through explicit network iso
 
 - [Private connectivity](../architecture/private-connectivity.md)
 - [Auth and access model](../architecture/auth-access-model.md)
+- [IAM and workload identity](./iam-workload-identity.md)
 - [Operations overview](../operations/overview.md)
 - [Claims matrix](../governance/claims-matrix.md)

@@ -31,7 +31,7 @@ This is centralized XERIUM phase tracker.
 | Phase 4. Identity, tenancy, and project access | Complete | `xerium-auth-identity-engineer` | hierarchy, session auth, role matrix, provider review gate, and auth tests shipped |
 | Phase 5. Control plane GUI and admin console | Complete | `xerium-control-plane-frontend-engineer` | control-plane shell, admin APIs, docs, and E2E coverage shipped and verified |
 | Phase 6. SDK, CLI, and developer UX | Complete | `xerium-sdk-dx-engineer` | SDK, CLI, examples, troubleshooting, and end-to-end verification are aligned and accepted |
-| Phase 7. Cloud operations and security hardening | In progress | `xerium-senior-devops` | PM activated cloud baseline, IAM, and recovery planning on stable Phases 1-6 outputs |
+| Phase 7. Cloud operations and security hardening | In progress | `xerium-senior-devops` | deployment module, IAM model, and DB recovery baseline shipped; monitoring, smoke, and hardening signoff still open |
 | Phase 8. Release readiness and milestone close | Not started | `xerium-qa-release-engineer` | depends on all earlier phases |
 
 ## Phase 0. Foundation And Governance
@@ -684,10 +684,10 @@ Required skills:
 
 Deliverables:
 
-- [ ] cloud deployment modules and environment promotion path
-- [ ] secret, key, and IAM model
+- [x] cloud deployment modules and environment promotion path
+- [x] secret, key, and IAM model
 - [ ] monitoring, logging, alerts, and cost dashboards
-- [ ] backup, restore, and incident runbooks
+- [x] backup, restore, and incident runbooks
 - [ ] hardening checklist and security review signoff
 
 Acceptance checks:
@@ -698,10 +698,10 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Build cloud deployment modules and environment promotion flow
-- [ ] Define secret, key, IAM, and workload identity model
+- [x] Build cloud deployment modules and environment promotion flow
+- [x] Define secret, key, IAM, and workload identity model
 - [ ] Configure monitoring, logging, traces, alerts, and cost dashboards
-- [ ] Build backup, restore, and incident runbooks
+- [x] Build backup, restore, and incident runbooks
 - [ ] Validate security hardening checklist and signoff path
 - [ ] Add integration checks for deploy, migrate, rollback, and restore workflows
 - [ ] Add end-to-end environment smoke test for deployed project, auth, and admin surfaces
@@ -726,7 +726,7 @@ Program manager action list:
 - [x] Activate Phase 7 on the stable outputs of Phases 1-6
 - [x] Assign the first execution task to `xerium-senior-devops` with explicit deliverable and acceptance check
 - [x] Sequence security and database recovery tasks after the deployment baseline
-- [ ] Review deployment baseline, IAM model, and recovery evidence
+- [x] Review deployment baseline, IAM model, and recovery evidence
 - [ ] Close Phase 7 only after deploy, rollback, restore, and environment smoke checks align
 
 Accepted scope decisions:
@@ -735,6 +735,8 @@ Accepted scope decisions:
 - Phase 7 keeps the current Bun, Cloud Run, PgBouncer, and Cloud SQL platform shape; it does not reopen core runtime architecture.
 - cloud deploy and environment-promotion commands belong here, not in Phase 6
 - secret handling must use managed secret storage and least-privilege identities by default
+- Phase 7 baseline now includes repo-native Docker image build, Terraform env roots for `dev`/`stage`/`prod`, runtime secret storage in Secret Manager, and Cloud SQL private-IP posture.
+- production closeout still requires deployed validation for load balancer edge, monitoring, rollback execution, and smoke checks before Phase 8.
 
 Deferred items:
 
@@ -748,12 +750,21 @@ Evidence links:
 - runtime and rollback posture: `docs/operations/overview.md`
 - security posture input: `docs/security/overview.md`
 - phase tracker dependency source: `docs/governance/phase-tracker.md`
+- build artifact input: `Dockerfile`
+- Terraform baseline: `infra/terraform/README.md`, `infra/terraform/modules/xerium_single_tenant/`, `infra/terraform/environments/dev/`, `infra/terraform/environments/stage/`, `infra/terraform/environments/prod/`
+- deployment baseline doc: `docs/operations/cloud-deployment-baseline.md`
+- environment promotion doc: `docs/operations/environment-promotion.md`
+- IAM and workload identity doc: `docs/security/iam-workload-identity.md`
+- DB safety and recovery doc: `docs/operations/database-safety-and-recovery.md`
+- incident runbook: `docs/operations/incident-runbook.md`
 
 PM closeout:
 
 - Phase 7 is active on stable Phases 1-6 outputs
-- `Task 7.1` is assigned to `xerium-senior-devops` for cloud deployment baseline and promotion-path definition
-- `Task 7.2` and `Task 7.3` are sequenced behind the reviewed deployment baseline
+- `Task 7.1` delivered repo-native Docker build path, Terraform deployment baseline, and promotion-path docs
+- `Task 7.2` delivered least-privilege IAM, workload identity, and secret-handling baseline
+- `Task 7.3` delivered DB safety, PITR, restore-threshold, and incident-runbook baseline
+- Phase 7 remains open because monitoring and alerting config, hardening signoff, deploy or rollback or restore checks, and deployed smoke validation are still pending
 
 ## Phase 8. Release Readiness And Milestone Close
 

@@ -1,0 +1,36 @@
+# XERIUM Terraform Baseline
+
+This directory holds Phase 7 single-tenant deployment baseline for Google Cloud.
+
+## Layout
+
+- `modules/xerium_single_tenant/`
+  Shared runtime, network, database, secret, and Cloud Run baseline.
+- `environments/dev/`
+  Lowest-cost validation environment. First stop for new image digest.
+- `environments/stage/`
+  Pre-production environment. Same topology shape, tighter rollout checks.
+- `environments/prod/`
+  Production environment. Higher HA settings and stronger deletion guards.
+
+## Promotion Path
+
+1. Build one immutable image digest.
+2. Apply to `dev`.
+3. Run migration and smoke checks.
+4. Promote same image digest to `stage`.
+5. Run auth, admin, realtime, and rollback smoke checks.
+6. Promote same image digest to `prod`.
+
+Do not rebuild different image per environment.
+
+## Remote State Rule
+
+Use secured remote Terraform state before first shared use. State contains generated secret values and infra metadata. Do not commit state files.
+
+## Rollback Boundary
+
+- Runtime rollback: previous Cloud Run revision or previous approved image digest.
+- Config rollback: previous Terraform plan output.
+- Database rollback: forward-fix by default. Use PITR restore only for data-loss or destructive-schema incident.
+

@@ -1,6 +1,6 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Builder, operator | Blueprint | 2026-04-13 | This document |
+| Builder, operator | Current | 2026-04-14 | `infra/terraform/`, `docs/operations/cloud-deployment-baseline.md` |
 
 # Getting Started on GCP
 
@@ -8,8 +8,8 @@ This guide shows fastest path to stand up XERIUM as a **single-tenant reference 
 
 ## What This Guide Delivers
 
-- `Current`: clear deployment path, environment layout, and verification steps
-- `Planned`: repository automation, Terraform modules, and packaged local bootstrap scripts
+- `Current`: clear deployment path, environment layout, Terraform baseline, and verification steps
+- `Planned`: deploy validation automation and packaged environment smoke harness
 - `Target-state`: repeatable tenant creation with measured latency, cost, and security baselines
 
 ## Reference Deployment Shape
@@ -41,6 +41,18 @@ The recommended first deployment uses:
 5. Attach load balancer, HTTPS certificate, Cloud Armor policy, and observability sinks.
 6. Run schema migration, seed baseline data, and verify health, auth, and real-time paths.
 
+Current repo baseline for this path:
+
+- `Dockerfile`
+- `infra/terraform/modules/xerium_single_tenant/`
+- `infra/terraform/environments/dev/`
+- `infra/terraform/environments/stage/`
+- `infra/terraform/environments/prod/`
+- [Cloud deployment baseline](./operations/cloud-deployment-baseline.md)
+- [Environment promotion path](./operations/environment-promotion.md)
+- [IAM and workload identity](./security/iam-workload-identity.md)
+- [Database safety and recovery](./operations/database-safety-and-recovery.md)
+
 ## Environment Checklist
 
 | Area | Minimum Decision |
@@ -67,11 +79,12 @@ Before calling a deployment usable, confirm:
 
 - Read [Architecture overview](./architecture/overview.md) for system boundaries
 - Read [Security overview](./security/overview.md) before exposing production traffic
+- Read [IAM and workload identity](./security/iam-workload-identity.md) before granting deploy access
 - Read [Developer guide](./developer/guide.md) for local workflow and shared types
 - Read [Operations overview](./operations/overview.md) for rollback, monitoring, and incident posture
+- Read [Database safety and recovery](./operations/database-safety-and-recovery.md) before production migration
 
 ## Known Gaps
 
-- `Planned`: packaged Terraform modules and golden deployment examples
 - `Planned`: benchmark kit for latency and pool efficiency
 - `Planned`: staged cutover guide for migrations from existing managed backends

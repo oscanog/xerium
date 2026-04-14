@@ -1,0 +1,4 @@
+project_id = "my-stage-project"
+region     = "asia-southeast1"
+app_image  = "asia-southeast1-docker.pkg.dev/my-stage-project/xerium/xerium-api@sha256:replace-me"
+
