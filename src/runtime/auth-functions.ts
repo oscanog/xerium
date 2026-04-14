@@ -5,17 +5,25 @@ import {
   bootstrapSetupOutputSchema,
   createApiKeyInputSchema,
   createApiKeyOutputSchema,
+  createProjectInputSchema,
+  createProjectOutputSchema,
   createServiceAccountInputSchema,
   createServiceAccountOutputSchema,
   currentUserOutputSchema,
   devSignInInputSchema,
   devSignInOutputSchema,
+  projectConsoleInputSchema,
+  projectConsoleOutputSchema,
   projectDetailInputSchema,
   projectDetailOutputSchema,
   revokeSessionInputSchema,
   revokeSessionOutputSchema,
+  setProjectLifecycleInputSchema,
+  setProjectLifecycleOutputSchema,
   upsertProjectAuthProviderInputSchema,
   upsertProjectAuthProviderOutputSchema,
+  updateProjectInputSchema,
+  updateProjectOutputSchema,
   updateProjectMemberRoleInputSchema,
   updateProjectMemberRoleOutputSchema,
   type ProjectAccessEntry,
@@ -27,10 +35,12 @@ import {
   countUsers,
   ensureIdentity,
   getProjectAccessForUser,
-  getProjectById,
+  getProjectByTeamAndSlug,
   getProjectMembership,
+  getProjectRuntimeStatus,
   getSessionById,
   getSessionByIdWithUser,
+  getTeamMembership,
   getUserByEmail,
   getUserById,
   insertApiKey,
@@ -42,9 +52,17 @@ import {
   insertTeam,
   insertUser,
   listAccessibleProjectsForUser,
+  listProjectActivity,
+  listProjectApiKeyViews,
   listProjectAuthProviders,
+  listProjectEnvironments,
+  listProjectMemberViews,
+  listProjectServiceAccountViews,
+  listTeamMemberViews,
   listTeamMembershipViewsForUser,
   revokeSession,
+  setProjectLifecycleState,
+  updateProjectMetadata,
   updateUserDisplayName,
   upsertProjectAuthProvider,
   upsertProjectMembership,
@@ -67,6 +85,10 @@ export const PROJECT_GET_QUERY = "projects.getAccessible";
 export const PROJECT_MEMBER_ADD_MUTATION = "projects.members.add";
 export const PROJECT_MEMBER_SET_ROLE_MUTATION = "projects.members.setRole";
 export const AUTH_SESSION_REVOKE_MUTATION = "auth.sessions.revoke";
+export const PROJECT_CONSOLE_QUERY = "projects.console";
+export const PROJECT_CREATE_MUTATION = "teams.projects.create";
+export const PROJECT_UPDATE_MUTATION = "projects.update";
+export const PROJECT_SET_LIFECYCLE_MUTATION = "projects.lifecycle.set";
 export const PROJECT_AUTH_PROVIDER_UPSERT_MUTATION = "projects.authProviders.upsert";
 export const PROJECT_API_KEY_CREATE_MUTATION = "projects.apiKeys.create";
 export const PROJECT_SERVICE_ACCOUNT_CREATE_MUTATION = "projects.serviceAccounts.create";
@@ -199,6 +221,42 @@ function requireProjectCapability(
   }
 }
 
+async function buildProjectConsoleState(accessEntry: ProjectAccessEntry) {
+  const teamMembers = accessEntry.access.canManageMembers
+    ? await listTeamMemberViews(accessEntry.project.teamId)
+    : [];
+  const projectMembers = accessEntry.access.canManageMembers
+    ? await listProjectMemberViews(accessEntry.project.id)
+    : [];
+  const authProviders = accessEntry.access.canManageAuth
+    ? await listProjectAuthProviders(accessEntry.project.id)
+    : [];
+  const apiKeys = accessEntry.access.canIssueKeys
+    ? await listProjectApiKeyViews(accessEntry.project.id)
+    : [];
+  const serviceAccounts = accessEntry.access.canIssueKeys
+    ? await listProjectServiceAccountViews(accessEntry.project.id)
+    : [];
+  const [environments, activity, runtimeStatus] = await Promise.all([
+    listProjectEnvironments(accessEntry.project.id),
+    listProjectActivity(accessEntry.project.id),
+    getProjectRuntimeStatus(accessEntry.project.id),
+  ]);
+
+  return {
+    project: accessEntry.project,
+    access: accessEntry.access,
+    teamMembers,
+    projectMembers,
+    environments,
+    authProviders,
+    apiKeys,
+    serviceAccounts,
+    activity,
+    runtime: runtimeStatus,
+  };
+}
+
 export function registerAuthFunctions(runtime: RuntimeEngine) {
   runtime.registerQuery({
     name: AUTH_CURRENT_USER_QUERY,
@@ -224,6 +282,231 @@ export function registerAuthFunctions(runtime: RuntimeEngine) {
         project: accessEntry.project,
         access: accessEntry.access,
         authProviders: await listProjectAuthProviders(input.projectId),
+      };
+    },
+  });
+
+  runtime.registerQuery({
+    name: PROJECT_CONSOLE_QUERY,
+    description: "Return control-plane state for the selected project.",
+    input: projectConsoleInputSchema,
+    output: projectConsoleOutputSchema,
+    deterministic: true,
+    execute: async (context, input) => {
+      const { accessEntry } = await requireProjectAccess(context, input.projectId);
+      return buildProjectConsoleState(accessEntry);
+    },
+  });
+
+  runtime.registerMutation({
+    name: PROJECT_CREATE_MUTATION,
+    description: "Create a project inside a team under explicit team-admin authority.",
+    input: createProjectInputSchema,
+    output: createProjectOutputSchema,
+    execute: async (context, input) => {
+      const auth = await resolveAuthenticatedSession(context);
+      const teamMembership = await getTeamMembership(input.teamId, auth.user.id, context.tx);
+
+      if (!teamMembership || teamMembership.status !== "active") {
+        throw new RuntimeError("forbidden", "Active team membership required.", 403);
+      }
+
+      if (!["owner", "admin"].includes(teamMembership.role)) {
+        throw new RuntimeError(
+          "forbidden",
+          "Project creation requires team owner or admin authority.",
+          403,
+        );
+      }
+
+      const slug = slugifyText(input.slug);
+      const existingProject = await getProjectByTeamAndSlug(input.teamId, slug, context.tx);
+
+      if (existingProject) {
+        throw new RuntimeError("conflict", "Project slug already exists for this team.", 409, {
+          teamId: input.teamId,
+          slug,
+        });
+      }
+
+      const project = await insertProject(context.tx, {
+        teamId: input.teamId,
+        slug,
+        name: input.name,
+        description: input.description ?? null,
+      });
+      const projectMembership = await upsertProjectMembership(context.tx, {
+        teamId: input.teamId,
+        projectId: project.id,
+        userId: auth.user.id,
+        role: "owner",
+      });
+      const environments = await Promise.all([
+        insertEnvironment(context.tx, {
+          teamId: input.teamId,
+          projectId: project.id,
+          slug: "development",
+          name: "Development",
+          kind: "development",
+        }),
+        insertEnvironment(context.tx, {
+          teamId: input.teamId,
+          projectId: project.id,
+          slug: "production",
+          name: "Production",
+          kind: "production",
+          isProtected: true,
+        }),
+      ]);
+      const change = await context.appendChange({
+        actor: auth.actor,
+        teamId: input.teamId,
+        projectId: project.id,
+        entityType: "project",
+        entityId: project.id,
+        eventType: "admin.project.created",
+        payload: {
+          name: project.name,
+          slug: project.slug,
+          description: project.description,
+        },
+      });
+      const audit = await context.appendAudit({
+        actor: auth.actor,
+        changeId: change.changeId,
+        teamId: input.teamId,
+        projectId: project.id,
+        action: "team.projects.create",
+        resourceType: "project",
+        resourceId: project.id,
+        outcome: "success",
+        details: {
+          name: project.name,
+          slug: project.slug,
+        },
+      });
+
+      return {
+        project,
+        projectMembership,
+        environments,
+        change,
+        auditId: audit.id,
+      };
+    },
+  });
+
+  runtime.registerMutation({
+    name: PROJECT_UPDATE_MUTATION,
+    description: "Rename or update project metadata under project admin authority.",
+    input: updateProjectInputSchema,
+    output: updateProjectOutputSchema,
+    execute: async (context, input) => {
+      const { actor, accessEntry } = await requireProjectAccess(context, input.projectId);
+      requireProjectCapability(
+        accessEntry,
+        "canManageMembers",
+        "Project settings changes require project admin authority.",
+      );
+
+      const project = await updateProjectMetadata(context.tx, {
+        projectId: input.projectId,
+        name: input.name,
+        description: input.description ?? null,
+      });
+
+      if (!project) {
+        throw new RuntimeError("not_found", "Project not found.", 404);
+      }
+
+      const change = await context.appendChange({
+        actor,
+        teamId: project.teamId,
+        projectId: project.id,
+        entityType: "project",
+        entityId: project.id,
+        eventType: "admin.project.updated",
+        payload: {
+          name: project.name,
+          description: project.description,
+        },
+      });
+      const audit = await context.appendAudit({
+        actor,
+        changeId: change.changeId,
+        teamId: project.teamId,
+        projectId: project.id,
+        action: "project.settings.update",
+        resourceType: "project",
+        resourceId: project.id,
+        outcome: "success",
+        details: {
+          name: project.name,
+        },
+      });
+
+      return {
+        project,
+        change,
+        auditId: audit.id,
+      };
+    },
+  });
+
+  runtime.registerMutation({
+    name: PROJECT_SET_LIFECYCLE_MUTATION,
+    description: "Archive or delete a project under project admin authority.",
+    input: setProjectLifecycleInputSchema,
+    output: setProjectLifecycleOutputSchema,
+    execute: async (context, input) => {
+      const { actor, accessEntry } = await requireProjectAccess(context, input.projectId);
+      requireProjectCapability(
+        accessEntry,
+        "canManageMembers",
+        "Project lifecycle changes require project admin authority.",
+      );
+
+      const project = await setProjectLifecycleState(context.tx, {
+        projectId: input.projectId,
+        status: input.status,
+      });
+
+      if (!project) {
+        throw new RuntimeError("not_found", "Project not found.", 404);
+      }
+
+      const change = await context.appendChange({
+        actor,
+        teamId: project.teamId,
+        projectId: project.id,
+        entityType: "project",
+        entityId: project.id,
+        eventType:
+          input.status === "deleted" ? "admin.project.deleted" : "admin.project.archived",
+        payload: {
+          status: project.status,
+          reason: input.reason,
+        },
+      });
+      const audit = await context.appendAudit({
+        actor,
+        changeId: change.changeId,
+        teamId: project.teamId,
+        projectId: project.id,
+        action: "project.lifecycle.set",
+        resourceType: "project",
+        resourceId: project.id,
+        outcome: "success",
+        details: {
+          status: project.status,
+          reason: input.reason,
+        },
+      });
+
+      return {
+        project,
+        change,
+        auditId: audit.id,
       };
     },
   });

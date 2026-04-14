@@ -15,6 +15,7 @@ Phase 4 defines current identity, session, project-access, and admin-change cont
 - `Current`: API keys and service-account keys are issued with hashed-secret storage
 - `Current`: auth-provider changes require explicit review evidence
 - `Current`: auth and admin mutations append change-log plus audit records
+- `Current`: Phase 5 control-plane GUI consumes this auth and permission model
 - `Planned`: request authentication by API key and service-account key
 - `Planned`: invite workflow, key rotation, provider-secret escrow, and non-dev identity providers
 
@@ -146,7 +147,7 @@ Protected by bearer session:
 - invitation and approval lifecycle
 - provider-secret storage and rotation
 - step-up auth for very high-risk admin actions
-- GUI control plane consuming this model in Phase 5
+
 
 ## Read Next
 

@@ -1,6 +1,8 @@
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 
 import { authenticateSessionToken, parseBearerToken, type AuthenticatedSession } from "./auth.ts";
+import { registerControlPlaneRoutes } from "./control-plane.ts";
 import { config } from "./config.ts";
 import { closeDb, listChangesAfter } from "./db.ts";
 import { RealtimeHub, type SocketState } from "./realtime.ts";
@@ -66,7 +68,8 @@ export async function startAppServer(
 
     const authorization = c.req.header("authorization");
     const bearerToken = parseBearerToken(authorization);
-    const auth = bearerToken ? await authenticateSessionToken(bearerToken) : null;
+    const sessionToken = bearerToken ?? getCookie(c, "xerium_session") ?? null;
+    const auth = sessionToken ? await authenticateSessionToken(sessionToken) : null;
     c.set("auth", auth);
 
     await next();
@@ -129,6 +132,60 @@ export async function startAppServer(
       runtimeNames.queries.projectsGetAccessible,
       {
         projectId: c.req.param("projectId"),
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.get("/api/projects/:projectId/console", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const result = await runtime.executeQuery(
+      runtimeNames.queries.projectsConsole,
+      {
+        projectId: c.req.param("projectId"),
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/teams/:teamId/projects", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsCreate,
+      {
+        teamId: c.req.param("teamId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result, 201);
+  });
+
+  app.patch("/api/projects/:projectId", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsUpdate,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
+      },
+      buildRuntimeOptions(c.get("requestId"), auth),
+    );
+    return c.json(result);
+  });
+
+  app.post("/api/projects/:projectId/lifecycle", async (c) => {
+    const auth = requireAuth(c.get("auth"));
+    const body = await c.req.json();
+    const result = await runtime.executeMutation(
+      runtimeNames.mutations.projectsLifecycleSet,
+      {
+        projectId: c.req.param("projectId"),
+        ...body,
       },
       buildRuntimeOptions(c.get("requestId"), auth),
     );
@@ -249,6 +306,8 @@ export async function startAppServer(
     const changes = await listChangesAfter(after);
     return c.json({ changes });
   });
+
+  registerControlPlaneRoutes(app);
 
   app.onError((error, c) => {
     if (!isRuntimeError(error) || error.status >= 500) {

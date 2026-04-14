@@ -218,6 +218,56 @@ export const projectAccessEntrySchema = z.object({
   access: projectAccessSchema,
 });
 
+export const teamMemberViewSchema = z.object({
+  membership: teamMembershipSchema,
+  user: userSchema,
+});
+
+export const projectMemberViewSchema = z.object({
+  membership: projectMembershipSchema,
+  user: userSchema,
+  teamMembership: teamMembershipSchema.nullable(),
+});
+
+export const apiKeyViewSchema = z.object({
+  apiKey: apiKeySchema,
+  issuedBy: userSchema.nullable(),
+});
+
+export const serviceAccountWithKeysSchema = z.object({
+  serviceAccount: serviceAccountSchema,
+  keys: z.array(serviceAccountKeySchema),
+});
+
+export const auditOutcomeSchema = z.enum(["success", "failure", "denied"]);
+
+export const adminActivityActorSchema = z.object({
+  type: z.enum(["user", "service_account", "api_key", "session", "system"]),
+  user: userSchema.nullable(),
+  label: z.string().nullable(),
+});
+
+export const adminActivityEntrySchema = z.object({
+  id: z.coerce.number().int(),
+  changeId: z.union([z.null(), z.coerce.number().int()]),
+  action: z.string(),
+  resourceType: z.string(),
+  resourceId: z.string(),
+  outcome: auditOutcomeSchema,
+  details: jsonObjectSchema,
+  createdAt: timestampSchema,
+  actor: adminActivityActorSchema,
+});
+
+export const projectRuntimeStatusSchema = z.object({
+  health: z.literal("ok"),
+  serverWatermark: changeCursorSchema,
+  lastProjectChangeAt: nullableTimestampSchema,
+  environmentCount: z.number().int().min(0),
+  protectedEnvironmentCount: z.number().int().min(0),
+  activeMemberSessionCount: z.number().int().min(0),
+});
+
 export const changeSchema = z.object({
   changeId: z.coerce.number().int(),
   entityType: z.string(),
@@ -227,8 +277,6 @@ export const changeSchema = z.object({
   payload: z.unknown(),
   createdAt: timestampSchema,
 });
-
-export const auditOutcomeSchema = z.enum(["success", "failure", "denied"]);
 
 export const auditRecordSchema = z.object({
   id: z.coerce.number().int(),
@@ -321,6 +369,62 @@ export const projectDetailOutputSchema = z.object({
   project: projectSchema,
   access: projectAccessSchema,
   authProviders: z.array(projectAuthProviderSchema),
+});
+
+export const projectConsoleInputSchema = z.object({
+  projectId: z.string().trim().min(1),
+});
+
+export const projectConsoleOutputSchema = z.object({
+  project: projectSchema,
+  access: projectAccessSchema,
+  teamMembers: z.array(teamMemberViewSchema),
+  projectMembers: z.array(projectMemberViewSchema),
+  environments: z.array(environmentSchema),
+  authProviders: z.array(projectAuthProviderSchema),
+  apiKeys: z.array(apiKeyViewSchema),
+  serviceAccounts: z.array(serviceAccountWithKeysSchema),
+  activity: z.array(adminActivityEntrySchema),
+  runtime: projectRuntimeStatusSchema,
+});
+
+export const createProjectInputSchema = z.object({
+  teamId: z.string().trim().min(1),
+  slug: z.string().trim().min(2).max(64),
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).optional(),
+});
+
+export const createProjectOutputSchema = z.object({
+  project: projectSchema,
+  projectMembership: projectMembershipSchema,
+  environments: z.array(environmentSchema),
+  change: changeSchema,
+  auditId: z.coerce.number().int(),
+});
+
+export const updateProjectInputSchema = z.object({
+  projectId: z.string().trim().min(1),
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).optional(),
+});
+
+export const updateProjectOutputSchema = z.object({
+  project: projectSchema,
+  change: changeSchema,
+  auditId: z.coerce.number().int(),
+});
+
+export const setProjectLifecycleInputSchema = z.object({
+  projectId: z.string().trim().min(1),
+  status: z.enum(["archived", "deleted"]),
+  reason: z.string().trim().min(8).max(500),
+});
+
+export const setProjectLifecycleOutputSchema = z.object({
+  project: projectSchema,
+  change: changeSchema,
+  auditId: z.coerce.number().int(),
 });
 
 export const addProjectMemberInputSchema = z.object({
@@ -478,6 +582,9 @@ export const syncMessageSchema = z.discriminatedUnion("type", [
 export type AddProjectMemberInput = z.infer<typeof addProjectMemberInputSchema>;
 export type AddProjectMemberOutput = z.infer<typeof addProjectMemberOutputSchema>;
 export type ApiKey = z.infer<typeof apiKeySchema>;
+export type ApiKeyView = z.infer<typeof apiKeyViewSchema>;
+export type AdminActivityActor = z.infer<typeof adminActivityActorSchema>;
+export type AdminActivityEntry = z.infer<typeof adminActivityEntrySchema>;
 export type AuditOutcome = z.infer<typeof auditOutcomeSchema>;
 export type AuditRecord = z.infer<typeof auditRecordSchema>;
 export type BootstrapSetupInput = z.infer<typeof bootstrapSetupInputSchema>;
@@ -486,6 +593,8 @@ export type Change = z.infer<typeof changeSchema>;
 export type ChangeCursor = z.infer<typeof changeCursorSchema>;
 export type CompleteTaskInput = z.infer<typeof completeTaskInputSchema>;
 export type CompleteTaskOutput = z.infer<typeof completeTaskOutputSchema>;
+export type CreateProjectInput = z.infer<typeof createProjectInputSchema>;
+export type CreateProjectOutput = z.infer<typeof createProjectOutputSchema>;
 export type CreateApiKeyInput = z.infer<typeof createApiKeyInputSchema>;
 export type CreateApiKeyOutput = z.infer<typeof createApiKeyOutputSchema>;
 export type CreateServiceAccountInput = z.infer<typeof createServiceAccountInputSchema>;
@@ -503,14 +612,20 @@ export type Project = z.infer<typeof projectSchema>;
 export type ProjectAccess = z.infer<typeof projectAccessSchema>;
 export type ProjectAccessEntry = z.infer<typeof projectAccessEntrySchema>;
 export type ProjectAuthProvider = z.infer<typeof projectAuthProviderSchema>;
+export type ProjectConsoleOutput = z.infer<typeof projectConsoleOutputSchema>;
 export type ProjectDetailOutput = z.infer<typeof projectDetailOutputSchema>;
+export type ProjectMemberView = z.infer<typeof projectMemberViewSchema>;
 export type ProjectMembership = z.infer<typeof projectMembershipSchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
+export type ProjectRuntimeStatus = z.infer<typeof projectRuntimeStatusSchema>;
 export type RealtimeChannel = z.infer<typeof realtimeChannelSchema>;
 export type RevokeSessionInput = z.infer<typeof revokeSessionInputSchema>;
 export type RevokeSessionOutput = z.infer<typeof revokeSessionOutputSchema>;
+export type ServiceAccountWithKeys = z.infer<typeof serviceAccountWithKeysSchema>;
 export type ServiceAccount = z.infer<typeof serviceAccountSchema>;
 export type ServiceAccountKey = z.infer<typeof serviceAccountKeySchema>;
+export type SetProjectLifecycleInput = z.infer<typeof setProjectLifecycleInputSchema>;
+export type SetProjectLifecycleOutput = z.infer<typeof setProjectLifecycleOutputSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 export type SubscribeMessage = z.infer<typeof subscribeMessageSchema>;
 export type SyncMessage = z.infer<typeof syncMessageSchema>;
@@ -518,10 +633,13 @@ export type Task = z.infer<typeof taskSchema>;
 export type TaskJobOutput = z.infer<typeof taskJobOutputSchema>;
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 export type Team = z.infer<typeof teamSchema>;
+export type TeamMemberView = z.infer<typeof teamMemberViewSchema>;
 export type TeamMembership = z.infer<typeof teamMembershipSchema>;
 export type TeamMembershipView = z.infer<typeof teamMembershipViewSchema>;
 export type UpsertProjectAuthProviderInput = z.infer<typeof upsertProjectAuthProviderInputSchema>;
 export type UpsertProjectAuthProviderOutput = z.infer<typeof upsertProjectAuthProviderOutputSchema>;
+export type UpdateProjectInput = z.infer<typeof updateProjectInputSchema>;
+export type UpdateProjectOutput = z.infer<typeof updateProjectOutputSchema>;
 export type UpdateProjectMemberRoleInput = z.infer<typeof updateProjectMemberRoleInputSchema>;
 export type UpdateProjectMemberRoleOutput = z.infer<typeof updateProjectMemberRoleOutputSchema>;
 export type User = z.infer<typeof userSchema>;

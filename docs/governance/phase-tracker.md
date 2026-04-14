@@ -29,8 +29,8 @@ This is centralized XERIUM phase tracker.
 | Phase 2. Runtime function engine | Complete | `xerium-realtime-backend-engineer` | runtime catalog, validation, action gate, and job contract shipped |
 | Phase 3. Sync and subscription correctness | Complete | `xerium-realtime-backend-engineer` | replay/resume protocol, E2E coverage, and load harness shipped |
 | Phase 4. Identity, tenancy, and project access | Complete | `xerium-auth-identity-engineer` | hierarchy, session auth, role matrix, provider review gate, and auth tests shipped |
-| Phase 5. Control plane GUI and admin console | Not started | `xerium-control-plane-frontend-engineer` | depends on Phase 4 plus backend admin APIs |
-| Phase 6. SDK, CLI, and developer UX | Not started | `xerium-sdk-dx-engineer` | depends on Phases 2-5 |
+| Phase 5. Control plane GUI and admin console | Complete | `xerium-control-plane-frontend-engineer` | control-plane shell, admin APIs, docs, and E2E coverage shipped and verified |
+| Phase 6. SDK, CLI, and developer UX | In progress | `xerium-sdk-dx-engineer` | kickoff approved; package boundaries, generated types, CLI commands, and DX verification are next |
 | Phase 7. Cloud operations and security hardening | Not started | `xerium-senior-devops` | depends on Phases 1-6 baseline stability |
 | Phase 8. Release readiness and milestone close | Not started | `xerium-qa-release-engineer` | depends on all earlier phases |
 
@@ -455,7 +455,7 @@ Phase 5 kickoff instructions:
 
 ## Phase 5. Control Plane GUI And Admin Console
 
-Status: `Not started`
+Status: `Complete`
 
 Prerequisites:
 
@@ -469,12 +469,12 @@ Required skills:
 
 Deliverables:
 
-- [ ] control-plane navigation shell
-- [ ] project create, rename, archive, and delete flows
-- [ ] tenant and membership management screens
-- [ ] auth configuration and provider management screens
-- [ ] runtime status, keys, and admin activity views
-- [ ] access gating for admin and project-level roles
+- [x] control-plane navigation shell
+- [x] project create, rename, archive, and delete flows
+- [x] tenant and membership management screens
+- [x] auth configuration and provider management screens
+- [x] runtime status, keys, and admin activity views
+- [x] access gating for admin and project-level roles
 
 Acceptance checks:
 
@@ -484,17 +484,74 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Define control-plane navigation and route model
-- [ ] Build project create, rename, archive, and delete flows
-- [ ] Build tenant, membership, and invite management flows
-- [ ] Build auth/provider configuration flows
-- [ ] Build runtime status, keys, and admin activity views
-- [ ] Add role-based gating and dangerous-action confirmation UX
-- [ ] Add end-to-end tests for core admin journeys across project and auth surfaces
+- [x] Define control-plane navigation and route model
+- [x] Build project create, rename, archive, and delete flows
+- [x] Build tenant, membership, and invite management flows
+- [x] Build auth/provider configuration flows
+- [x] Build runtime status, keys, and admin activity views
+- [x] Add role-based gating and dangerous-action confirmation UX
+- [x] Add end-to-end tests for core admin journeys across project and auth surfaces
+- [x] Run Phase 5 verification commands and capture evidence on a workspace with readable dependencies
+
+Implementation order:
+
+1. Program manager marks Phase 5 active on the fixed Phase 4 auth and permission contract.
+2. Control-plane frontend engineer ships the browser shell, navigation, and admin-screen layout without introducing a new frontend toolchain.
+3. Auth identity engineer extends project lifecycle, membership, auth-provider, and browser-session integration around the existing permission model.
+4. Realtime backend engineer adds control-plane query surfaces, project lifecycle mutations, runtime metrics, and admin activity views.
+5. Program manager records verification evidence, resolves the workspace dependency-permission blocker, and closes Phase 5.
+
+Program manager action list:
+
+- [x] Mark Phase 5 active and preserve the Phase 4 auth contract as fixed input
+- [x] Confirm the implementation uses explicit role gating plus dangerous-action confirmation UX
+- [x] Record the server-rendered control-plane route model and admin API additions
+- [x] Link implementation, docs, and end-to-end coverage artifacts
+- [x] Record verification evidence from `bun run check`, `bun run test:control-plane`, and `bun run test`
+- [x] Close Phase 5 only after dependency-permission blocker is cleared and verification is rerun
+
+Accepted scope decisions:
+
+- Phase 5 control plane is server-rendered at `/app` and `/app/projects/:projectId` instead of introducing a new frontend toolchain mid-phase
+- browser session auth uses `xerium_session` cookie backed by the existing Phase 4 bearer-session model
+- `GET /api/projects/:projectId/console`, `POST /api/teams/:teamId/projects`, `PATCH /api/projects/:projectId`, and `POST /api/projects/:projectId/lifecycle` are the current backend admin API slice for the console
+- project rename updates name and description while keeping slug stable for route safety
+- viewer-level project members can load the console shell, but privileged sections return empty arrays and hidden controls instead of sensitive data
+- invite/add-member flow uses the current dev-user creation and reactivation path; full invitation lifecycle remains deferred
+
+Deferred items:
+
+- full invitation and approval lifecycle
+- archive restore or unarchive flow in the control-plane UI
+- session revoke surface inside the browser console
+- API-key request auth
+- service-account request auth
+
+Evidence links:
+
+- control-plane shell and HTML routes: `src/control-plane.ts`
+- browser-session cookie and admin API integration: `src/server.ts`
+- runtime queries and mutations: `src/runtime/auth-functions.ts`
+- control-plane data helpers: `src/auth-db.ts`
+- runtime function registration: `src/runtime/index.ts`
+- shared contracts: `src/contracts.ts`
+- control-plane architecture note: `docs/architecture/control-plane-admin-console.md`
+- auth/access model update: `docs/architecture/auth-access-model.md`
+- end-to-end coverage: `tests/phase5-control-plane-e2e.test.ts`
+- cleanup support: `tests/helpers/auth-cleanup.ts`
+- verification script wiring: `package.json`
+- verification commands: `bun run check`, `bun run test:control-plane`, `bun run test`
+
+PM closeout:
+
+- implementation artifacts, docs, and end-to-end coverage files are present for the Phase 5 control-plane slice
+- dependency access in this Windows workspace was remediated by replacing unreadable repo-local dependencies with a fresh `bun install --frozen-lockfile` under the current user
+- verification passed with `bun run check`, `bun run test:control-plane`, and `bun run test`
+- Phase 6 may start using the verified Phase 5 control-plane shell, admin APIs, and browser-session flows as required inputs
 
 ## Phase 6. SDK, CLI, And Developer UX
 
-Status: `Not started`
+Status: `In progress`
 
 Prerequisites:
 
@@ -522,14 +579,76 @@ Acceptance checks:
 
 Subtasks:
 
-- [ ] Define client SDK package boundaries and versioning model
+- [ ] Define client SDK package boundaries, public entrypoints, and versioning model
 - [ ] Define generated type publication flow from server contracts
+- [ ] Build SDK entrypoints for queries, mutations, subscriptions, and current auth flows
 - [ ] Build CLI bootstrap, local-dev, and project-link commands
 - [ ] Create examples for queries, mutations, subscriptions, and auth flows
 - [ ] Document upgrade, troubleshooting, and error-handling paths
 - [ ] Add integration tests for generated type parity
 - [ ] Add end-to-end developer bootstrap test from empty app to working project connection
 
+Implementation order:
+
+1. Program manager marks Phase 6 active on the verified outputs of Phases 2-5 and keeps those contracts fixed unless an approved compatibility change is recorded.
+2. Program manager assigns the first execution task to `xerium-sdk-dx-engineer` to define the SDK package boundary, public entrypoints, versioning rules, and generated-type publication plan.
+3. After PM review of that plan, `xerium-realtime-backend-engineer` fills any missing stable metadata needed for SDK generation and CLI project-linking without breaking Phase 2-5 behavior.
+4. `xerium-qa-release-engineer` shapes generated-type parity checks and the developer bootstrap end-to-end path against the approved plan and metadata decisions.
+5. `xerium-sdk-dx-engineer` implements the first package, CLI, examples, and docs slice on the approved plan and verified metadata.
+6. Program manager records docs, examples, and verification evidence before Phase 7 handoff.
+
+Execution task assignments:
+
+- `Task 6.1 SDK boundary and generation plan` | owner skill: `xerium-sdk-dx-engineer` | dependencies: verified outputs of Phases 2-5 plus current contract sources in `src/contracts.ts`, `src/runtime/index.ts`, `src/server.ts`, and `src/control-plane.ts` | deliverable: approved package-boundary note naming artifact paths, public entrypoints, versioning rules, generated-type publication plan, and first CLI scope | acceptance check: PM approves the plan and it covers queries, mutations, subscriptions, and current session-auth flows without inventing unreviewed APIs
+- `Task 6.2 Stable metadata for generation and project-link` | owner skill: `xerium-realtime-backend-engineer` | dependencies: approved `Task 6.1` plan | deliverable: stable metadata or narrow API contract additions needed for SDK generation and CLI project-linking | acceptance check: metadata is deterministic, documented, and preserves Phase 2-5 behavior
+- `Task 6.3 DX verification plan` | owner skill: `xerium-qa-release-engineer` | dependencies: approved `Task 6.1` plan and `Task 6.2` decisions where needed | deliverable: concrete parity and developer-bootstrap E2E plan with named test files and verification commands | acceptance check: PM can map each Phase 6 deliverable to integration or end-to-end coverage before implementation closeout
+
+Program manager action list:
+
+- [x] Mark Phase 6 active on the verified outputs of Phases 2-5
+- [x] Confirm Phase 6 uses the current runtime, auth, sync, and control-plane contracts as fixed inputs
+- [x] Assign the first execution task to `xerium-sdk-dx-engineer` with explicit deliverable and acceptance check
+- [x] Sequence follow-on runtime metadata and QA verification tasks after the SDK DX plan review
+- [ ] Review the SDK package-boundary, public-entrypoint, versioning, and generated-type publication proposal
+- [ ] Review CLI command surface and first-run developer flow
+- [ ] Review examples, docs, and verification evidence
+- [ ] Close Phase 6 only after SDK, CLI, docs, and tests align
+
+Accepted scope decisions:
+
+- Phase 6 starts with a design-first package-boundary and generation plan before SDK or CLI implementation expands.
+- Phase 6 starts inside the current Bun and TypeScript repository; no monorepo split or separate package-publishing system is introduced mid-phase.
+- generated client types derive from the shared contract layer in `src/contracts.ts` instead of hand-maintained duplicate interfaces
+- the first CLI scope is local and developer-facing: bootstrap/setup, local-dev, and project-link; cloud deploy and environment promotion stay in Phase 7
+- the first SDK surface targets queries, mutations, subscriptions, and current session-based auth flows built in Phases 4-5
+- CLI flows must call the current reviewed HTTP and control-plane APIs; Phase 6 does not introduce privileged backdoor endpoints for DX convenience
+- a public contract discovery endpoint is optional in Phase 6; static generation from repo contracts is acceptable if parity tests prove the generated types stay aligned
+
+Deferred items:
+
+- published package-registry automation and release channel management
+- multi-language SDKs beyond the first TypeScript package
+- offline cache, optimistic helper, and conflict-resolution helpers beyond the current runtime guarantees
+- API-key and service-account request auth in the SDK surface
+- interactive terminal UI or wizard-driven CLI flows
+- cloud project or environment provisioning commands that belong to Phase 7
+
+Evidence links:
+
+- shared contracts input: `src/contracts.ts`
+- runtime catalog input: `src/runtime/index.ts`
+- auth and admin API inputs: `src/server.ts`, `src/runtime/auth-functions.ts`
+- control-plane input: `src/control-plane.ts`
+- developer onboarding baseline: `docs/developer/guide.md`
+- auth and control-plane architecture inputs: `docs/architecture/auth-access-model.md`, `docs/architecture/control-plane-admin-console.md`
+- verification commands: `bun run check`, `bun run test`, `bun test tests/phase6-sdk-types.test.ts`, `bun test tests/phase6-cli-e2e.test.ts`
+
+PM closeout:
+
+- Phase 6 is active with verified prerequisites from Phases 2-5
+- owner skills, implementation order, acceptance checks, and verification expectations are now explicit
+- exact SDK and CLI artifact paths remain open until `Task 6.1` records them and PM reviews the result
+- Phase 7 stays blocked until Phase 6 ships SDK, CLI, examples, docs, and DX verification evidence
 ## Phase 7. Cloud Operations And Security Hardening
 
 Status: `Not started`

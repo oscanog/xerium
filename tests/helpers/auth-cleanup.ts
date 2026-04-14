@@ -24,10 +24,38 @@ export async function cleanupAuthTestTracker(tracker: AuthTestTracker) {
     `;
   }
 
+  for (const teamId of tracker.teamIds) {
+    await sql`
+      delete from audit_records
+      where team_id = ${teamId}
+    `;
+  }
+
+  for (const userId of tracker.userIds) {
+    await sql`
+      delete from audit_records
+      where actor_user_id = ${userId}
+    `;
+  }
+
   for (const changeId of tracker.changeIds) {
     await sql`
       delete from change_log
       where change_id = ${changeId}
+    `;
+  }
+
+  for (const teamId of tracker.teamIds) {
+    await sql`
+      delete from change_log
+      where team_id = ${teamId}
+    `;
+  }
+
+  for (const userId of tracker.userIds) {
+    await sql`
+      delete from change_log
+      where actor_user_id = ${userId}
     `;
   }
 
