@@ -613,6 +613,7 @@ export type ProjectAccess = z.infer<typeof projectAccessSchema>;
 export type ProjectAccessEntry = z.infer<typeof projectAccessEntrySchema>;
 export type ProjectAuthProvider = z.infer<typeof projectAuthProviderSchema>;
 export type ProjectConsoleOutput = z.infer<typeof projectConsoleOutputSchema>;
+export type ProjectDetailInput = z.infer<typeof projectDetailInputSchema>;
 export type ProjectDetailOutput = z.infer<typeof projectDetailOutputSchema>;
 export type ProjectMemberView = z.infer<typeof projectMemberViewSchema>;
 export type ProjectMembership = z.infer<typeof projectMembershipSchema>;

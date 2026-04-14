@@ -30,8 +30,8 @@ This is centralized XERIUM phase tracker.
 | Phase 3. Sync and subscription correctness | Complete | `xerium-realtime-backend-engineer` | replay/resume protocol, E2E coverage, and load harness shipped |
 | Phase 4. Identity, tenancy, and project access | Complete | `xerium-auth-identity-engineer` | hierarchy, session auth, role matrix, provider review gate, and auth tests shipped |
 | Phase 5. Control plane GUI and admin console | Complete | `xerium-control-plane-frontend-engineer` | control-plane shell, admin APIs, docs, and E2E coverage shipped and verified |
-| Phase 6. SDK, CLI, and developer UX | In progress | `xerium-sdk-dx-engineer` | kickoff approved; package boundaries, generated types, CLI commands, and DX verification are next |
-| Phase 7. Cloud operations and security hardening | Not started | `xerium-senior-devops` | depends on Phases 1-6 baseline stability |
+| Phase 6. SDK, CLI, and developer UX | Complete | `xerium-sdk-dx-engineer` | SDK, CLI, examples, troubleshooting, and end-to-end verification are aligned and accepted |
+| Phase 7. Cloud operations and security hardening | In progress | `xerium-senior-devops` | PM activated cloud baseline, IAM, and recovery planning on stable Phases 1-6 outputs |
 | Phase 8. Release readiness and milestone close | Not started | `xerium-qa-release-engineer` | depends on all earlier phases |
 
 ## Phase 0. Foundation And Governance
@@ -551,7 +551,7 @@ PM closeout:
 
 ## Phase 6. SDK, CLI, And Developer UX
 
-Status: `In progress`
+Status: `Complete`
 
 Prerequisites:
 
@@ -565,11 +565,11 @@ Required skills:
 
 Deliverables:
 
-- [ ] client SDK package structure
-- [ ] generated shared types and contract publishing flow
-- [ ] local dev CLI and project bootstrap commands
-- [ ] developer examples for queries, mutations, subscriptions, and auth flows
-- [ ] troubleshooting and upgrade guidance
+- [x] client SDK package structure
+- [x] generated shared types and contract publishing flow
+- [x] local dev CLI and project bootstrap commands
+- [x] developer examples for queries, mutations, subscriptions, and auth flows
+- [x] troubleshooting and upgrade guidance
 
 Acceptance checks:
 
@@ -581,12 +581,12 @@ Subtasks:
 
 - [x] Define client SDK package boundaries, public entrypoints, and versioning model
 - [x] Define generated type publication flow from server contracts
-- [ ] Build SDK entrypoints for queries, mutations, subscriptions, and current auth flows
-- [ ] Build CLI bootstrap, local-dev, and project-link commands
-- [ ] Create examples for queries, mutations, subscriptions, and auth flows
-- [ ] Document upgrade, troubleshooting, and error-handling paths
-- [ ] Add integration tests for generated type parity
-- [ ] Add end-to-end developer bootstrap test from empty app to working project connection
+- [x] Build SDK entrypoints for queries, mutations, subscriptions, and current auth flows
+- [x] Build CLI bootstrap, local-dev, and project-link commands
+- [x] Create examples for queries, mutations, subscriptions, and auth flows
+- [x] Document upgrade, troubleshooting, and error-handling paths
+- [x] Add integration tests for generated type parity
+- [x] Add end-to-end developer bootstrap test from empty app to working project connection
 
 Implementation order:
 
@@ -602,6 +602,8 @@ Execution task assignments:
 - `Task 6.1 SDK boundary and generation plan` | owner skill: `xerium-sdk-dx-engineer` | dependencies: verified outputs of Phases 2-5 plus current contract sources in `src/contracts.ts`, `src/runtime/index.ts`, `src/server.ts`, and `src/control-plane.ts` | deliverable: approved package-boundary note naming artifact paths, public entrypoints, versioning rules, generated-type publication plan, and first CLI scope | acceptance check: PM approves the plan and it covers queries, mutations, subscriptions, and current session-auth flows without inventing unreviewed APIs
 - `Task 6.2 Stable metadata for generation and project-link` | owner skill: `xerium-realtime-backend-engineer` | dependencies: approved `Task 6.1` plan | deliverable: stable metadata or narrow API contract additions needed for SDK generation and CLI project-linking | acceptance check: metadata is deterministic, documented, and preserves Phase 2-5 behavior
 - `Task 6.3 DX verification plan` | owner skill: `xerium-qa-release-engineer` | dependencies: approved `Task 6.1` plan and `Task 6.2` decisions where needed | deliverable: concrete parity and developer-bootstrap E2E plan with named test files and verification commands | acceptance check: PM can map each Phase 6 deliverable to integration or end-to-end coverage before implementation closeout
+- `Task 6.4 First SDK and CLI scaffold` | owner skill: `xerium-sdk-dx-engineer` | dependencies: approved `Task 6.1`, reviewed `Task 6.2` metadata baseline, and `Task 6.3` verification plan | deliverable: initial `src/sdk/`, `src/cli/`, and generated contract flow within the approved Phase 6 boundary | acceptance check: the first slice stays on reviewed JSON routes and `/ws`, excludes `/app` HTML automation plus API-key, service-account, and cloud flows, and passes `bun run check` and `bun run test`
+- `Task 6.5 Examples, troubleshooting, and CLI verification hardening` | owner skill: `xerium-sdk-dx-engineer` | dependencies: verified `Task 6.4` scaffold and approved `Task 6.3` verification plan | deliverable: developer examples, troubleshooting and upgrade guidance, real CLI subprocess coverage, and explicit dev-sign-in E2E coverage inside the approved Phase 6 boundary | acceptance check: docs reference the current commands and surfaces, `tests/phase6-cli-e2e.test.ts` covers real CLI plus dev sign-in, and `bun run check` and `bun run test` stay green
 
 Program manager action list:
 
@@ -611,8 +613,9 @@ Program manager action list:
 - [x] Sequence follow-on runtime metadata and QA verification tasks after the SDK DX plan review
 - [x] Review the SDK package-boundary, public-entrypoint, versioning, and generated-type publication proposal
 - [x] Review CLI command surface and first-run developer flow
-- [ ] Review examples, docs, and verification evidence
-- [ ] Close Phase 6 only after SDK, CLI, docs, and tests align
+- [x] Authorize the first SDK and CLI implementation slice within the approved boundary
+- [x] Review examples, docs, and verification evidence
+- [x] Close Phase 6 only after SDK, CLI, docs, and tests align
 
 Accepted scope decisions:
 
@@ -624,6 +627,7 @@ Accepted scope decisions:
 - CLI flows must call the current reviewed HTTP and control-plane APIs; Phase 6 does not introduce privileged backdoor endpoints for DX convenience
 - a public contract discovery endpoint is optional in Phase 6; static generation from repo contracts is acceptable if parity tests prove the generated types stay aligned
 - `src/sdk-metadata.ts` is the reviewed machine-readable catalog for approved JSON and realtime client surfaces; generation should consume it instead of parsing server source text
+- the first implementation slice is limited to reviewed JSON routes, `/ws` task subscriptions, and repo-local bootstrap, project-link, and local-dev flows; it does not automate `/app` HTML or add API-key, service-account, or cloud request flows
 
 Deferred items:
 
@@ -644,20 +648,29 @@ Evidence links:
 - package boundary and generation plan: `docs/architecture/sdk-cli-boundary-plan.md`
 - DX verification plan: `docs/operations/sdk-cli-verification-plan.md`
 - developer onboarding baseline: `docs/developer/guide.md`
+- SDK and CLI examples: `docs/developer/sdk-cli-examples.md`
+- troubleshooting and upgrade guidance: `docs/developer/troubleshooting.md`
+- SDK transport and entrypoints: `src/sdk/client.ts`, `src/sdk/auth.ts`, `src/sdk/projects.ts`, `src/sdk/tasks.ts`, `src/sdk/realtime.ts`, `src/sdk/index.ts`
+- generated contract flow: `scripts/generate-sdk-contracts.ts`, `src/sdk/generated/contracts.ts`, `src/sdk/generated/operations.ts`
+- CLI scaffold: `src/cli/config.ts`, `src/cli/commands/bootstrap.ts`, `src/cli/commands/project-link.ts`, `src/cli/commands/dev.ts`, `src/cli/index.ts`
 - auth and control-plane architecture inputs: `docs/architecture/auth-access-model.md`, `docs/architecture/control-plane-admin-console.md`
-- verification commands: `bun run check`, `bun run test`, `bun test tests/phase6-sdk-types.test.ts`, `bun test tests/phase6-cli-e2e.test.ts`
+- Phase 6 verification coverage: `tests/phase6-sdk-types.test.ts`, `tests/phase6-cli-e2e.test.ts`
+- verification commands: `bun run generate:sdk`, `bun run check`, `bun run test`
 
 PM closeout:
 
-- Phase 6 is active with verified prerequisites from Phases 2-5
+- Phase 6 started with verified prerequisites from Phases 2-5
 - Task 6.1 is approved through the package-boundary note and generation plan
 - Task 6.2 has a reviewed metadata baseline in `src/sdk-metadata.ts`
 - Task 6.3 has a concrete verification plan in `docs/operations/sdk-cli-verification-plan.md`
-- Phase 7 stays blocked until Phase 6 ships SDK, CLI, examples, docs, and DX verification evidence
+- Task 6.4 delivered the first approved SDK and CLI scaffold in `src/sdk/`, `src/cli/`, and `scripts/generate-sdk-contracts.ts`
+- Task 6.5 delivered developer examples, troubleshooting and upgrade guidance, real CLI subprocess coverage, and explicit dev-sign-in E2E coverage
+- verification passed with `bun run generate:sdk`, `bun run check`, and `bun run test`, including `tests/phase6-sdk-types.test.ts` and `tests/phase6-cli-e2e.test.ts`
+- Phase 6 closes with SDK, CLI, docs, and tests aligned
 
 ## Phase 7. Cloud Operations And Security Hardening
 
-Status: `Not started`
+Status: `In progress`
 
 Prerequisites:
 
@@ -692,6 +705,55 @@ Subtasks:
 - [ ] Validate security hardening checklist and signoff path
 - [ ] Add integration checks for deploy, migrate, rollback, and restore workflows
 - [ ] Add end-to-end environment smoke test for deployed project, auth, and admin surfaces
+
+Implementation order:
+
+1. Program manager activates Phase 7 on stable outputs of Phases 1-6 and freezes runtime, auth, sync, and SDK surface changes unless a reviewed operational compatibility note is recorded.
+2. Program manager assigns the first execution task to `xerium-senior-devops` to establish cloud deployment modules, environment promotion path, and rollback boundary.
+3. `xerium-security-compliance-engineer` defines the secret, IAM, workload identity, and admin-access model on the approved deployment baseline.
+4. `xerium-senior-postgres-dba` defines backup, restore, migration safety, and pool sizing guidance against the approved cloud topology.
+5. Program manager records deploy, rollback, restore, and environment-smoke evidence before Phase 8 handoff.
+
+Execution task assignments:
+
+- `Task 7.1 Cloud deployment baseline` | owner skill: `xerium-senior-devops` | dependencies: stable outputs of Phases 1-6 plus current local deployment inputs in `docker-compose.yml`, `.env.example`, `docs/getting-started-gcp.md`, `docs/operations/overview.md`, and `docs/security/overview.md` | deliverable: approved deployment modules and environment promotion path for runtime, database connectivity, networking, and rollback boundary | acceptance check: deploy and rollback path is documented, reproducible, and does not require changing reviewed runtime or auth contracts
+- `Task 7.2 Secret, IAM, and workload identity model` | owner skill: `xerium-security-compliance-engineer` | dependencies: approved `Task 7.1` deployment baseline | deliverable: least-privilege model for runtime identities, CI access, secret storage, key rotation, and admin operations | acceptance check: secret flow avoids public sprawl, workload identity boundaries are documented, and rotation responsibilities are named
+- `Task 7.3 Database safety and recovery model` | owner skill: `xerium-senior-postgres-dba` | dependencies: stable Phase 1 schema plus reviewed `Task 7.1` deployment baseline | deliverable: backup, restore, PITR, migration safety, and pool sizing guidance for cloud deployment | acceptance check: restore path, migration guardrails, and private database exposure boundaries are documented and testable
+
+Program manager action list:
+
+- [x] Confirm stable prerequisite surface from completed Phases 1-6
+- [x] Activate Phase 7 on the stable outputs of Phases 1-6
+- [x] Assign the first execution task to `xerium-senior-devops` with explicit deliverable and acceptance check
+- [x] Sequence security and database recovery tasks after the deployment baseline
+- [ ] Review deployment baseline, IAM model, and recovery evidence
+- [ ] Close Phase 7 only after deploy, rollback, restore, and environment smoke checks align
+
+Accepted scope decisions:
+
+- Phase 7 starts with deployment baseline, IAM, observability, and recovery design before later optimization work.
+- Phase 7 keeps the current Bun, Cloud Run, PgBouncer, and Cloud SQL platform shape; it does not reopen core runtime architecture.
+- cloud deploy and environment-promotion commands belong here, not in Phase 6
+- secret handling must use managed secret storage and least-privilege identities by default
+
+Deferred items:
+
+- multi-region failover or active-active topology
+- automated package publishing or external distribution workflows
+- cross-cloud deployment support beyond the approved GCP-native target
+
+Evidence links:
+
+- deployment baseline inputs: `docker-compose.yml`, `.env.example`, `docs/getting-started-gcp.md`
+- runtime and rollback posture: `docs/operations/overview.md`
+- security posture input: `docs/security/overview.md`
+- phase tracker dependency source: `docs/governance/phase-tracker.md`
+
+PM closeout:
+
+- Phase 7 is active on stable Phases 1-6 outputs
+- `Task 7.1` is assigned to `xerium-senior-devops` for cloud deployment baseline and promotion-path definition
+- `Task 7.2` and `Task 7.3` are sequenced behind the reviewed deployment baseline
 
 ## Phase 8. Release Readiness And Milestone Close
 

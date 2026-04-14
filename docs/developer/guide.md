@@ -1,10 +1,10 @@
 | Audience | Status | Last Reviewed | Source of Truth |
 | --- | --- | --- | --- |
-| Application engineer | Blueprint | 2026-04-14 | This document |
+| Application engineer | Current | 2026-04-14 | This document |
 
 # Developer Guide
 
-This guide covers local workflow, TypeScript boundaries, validation approach, migrations, and day-1 path to a first real-time feature.
+This guide covers local workflow, TypeScript boundaries, validation approach, migrations, and day-1 path to a first real-time feature. Phase 6 SDK and CLI examples live in [SDK and CLI examples](./sdk-cli-examples.md). Troubleshooting and upgrade steps live in [Troubleshooting](./troubleshooting.md).
 
 ## Local Development
 
@@ -78,9 +78,32 @@ Local goals:
 4. Connect client over WebSocket and subscribe.
 5. Add optimistic UI only after canonical reconcile path works.
 
+## Phase 6 SDK And CLI Scaffold
+
+Current Phase 6 implementation slice adds:
+
+- reviewed client metadata in `src/sdk-metadata.ts`
+- SDK transport and feature entrypoints under `src/sdk/`
+- CLI entrypoint and commands under `src/cli/`
+- generated SDK contract artifacts from `bun run generate:sdk`
+
+Current developer commands:
+
+- `bun run generate:sdk`
+- `bun run cli -- bootstrap ... [--cwd <path>] [--home-dir <path>]`
+- `bun run cli -- project link --project-id <id> [--cwd <path>] [--home-dir <path>]`
+- `bun run cli -- dev health --base-url http://127.0.0.1:3000`
+
+Current supporting docs:
+
+- examples for auth, queries, mutations, and subscriptions live in [SDK and CLI examples](./sdk-cli-examples.md)
+- upgrade and failure recovery guidance live in [Troubleshooting](./troubleshooting.md)
+
+Phase 6 stays on reviewed JSON APIs plus `/ws`; it does not wrap browser-only `/app` routes.
+
 ## Planned Additions
 
 - generated API reference from validation schemas
 - hot reload workflow tuned for Bun and local container parity
-- packaged client SDK patterns
-- local bootstrap command for demo tenant setup
+- packaged release automation for external SDK distribution
+- interactive CLI helpers beyond the current command surface

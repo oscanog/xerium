@@ -1,30 +1,35 @@
-{
-  "name": "xerium",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "bun --watch src/index.ts",
-    "start": "bun src/index.ts",
-    "migrate": "bun src/migrate.ts",
-    "check": "bunx tsc --noEmit",
-    "test": "bun run test:schema && bun run test:runtime && bun run test:sync && bun run test:auth && bun run test:control-plane",
-    "test:schema": "bun test tests/phase1-schema.test.ts",
-    "test:runtime": "bun test tests/phase2-runtime.test.ts",
-    "test:sync": "bun test tests/phase3-sync.test.ts",
-    "test:auth": "bun run test:auth-runtime && bun run test:auth-e2e",
-    "test:control-plane": "bun test tests/phase5-control-plane-e2e.test.ts",
-    "test:auth-runtime": "bun test tests/phase4-auth-runtime.test.ts",
-    "test:auth-e2e": "bun test tests/phase4-auth-e2e.test.ts",
-    "sync:load": "bun scripts/phase3-sync-load.ts"
-  },
-  "dependencies": {
-    "hono": "^4.8.3",
-    "postgres": "^3.4.7",
-    "zod": "^3.25.76"
-  },
-  "devDependencies": {
-    "bun-types": "^1.3.12",
-    "typescript": "^5.9.3"
-  }
+﻿{
+    "name":  "xerium",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "scripts":  {
+                    "dev":  "bun --watch src/index.ts",
+                    "start":  "bun src/index.ts",
+                    "migrate":  "bun src/migrate.ts",
+                    "check":  "bunx tsc --noEmit",
+                    "test":  "bun run test:schema \u0026\u0026 bun run test:runtime \u0026\u0026 bun run test:sync \u0026\u0026 bun run test:auth \u0026\u0026 bun run test:control-plane \u0026\u0026 bun run test:phase6",
+                    "test:schema":  "bun test tests/phase1-schema.test.ts",
+                    "test:runtime":  "bun test tests/phase2-runtime.test.ts",
+                    "test:sync":  "bun test tests/phase3-sync.test.ts",
+                    "test:auth":  "bun run test:auth-runtime \u0026\u0026 bun run test:auth-e2e",
+                    "test:control-plane":  "bun test tests/phase5-control-plane-e2e.test.ts",
+                    "test:auth-runtime":  "bun test tests/phase4-auth-runtime.test.ts",
+                    "test:auth-e2e":  "bun test tests/phase4-auth-e2e.test.ts",
+                    "sync:load":  "bun scripts/phase3-sync-load.ts",
+                    "generate:sdk":  "bun scripts/generate-sdk-contracts.ts",
+                    "cli":  "bun src/cli/index.ts",
+                    "test:sdk-types":  "bun run generate:sdk \u0026\u0026 bun test tests/phase6-sdk-types.test.ts",
+                    "test:cli-e2e":  "bun run generate:sdk \u0026\u0026 bun test tests/phase6-cli-e2e.test.ts",
+                    "test:phase6":  "bun run test:sdk-types \u0026\u0026 bun run test:cli-e2e"
+                },
+    "dependencies":  {
+                         "hono":  "^4.8.3",
+                         "postgres":  "^3.4.7",
+                         "zod":  "^3.25.76"
+                     },
+    "devDependencies":  {
+                            "bun-types":  "^1.3.12",
+                            "typescript":  "^5.9.3"
+                        }
 }
